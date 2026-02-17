@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+/* Todo este CSS solo afecta a la sección de reportes */
+.reports-section {
+    padding: 10px 20px;
+}
+
+.reports-section h1 {
+    font-size: 1.8em;
+    color: var(--active-link-text);
+    background-color: var(--primary-color);
+    padding: 15px 25px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.report-card {
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.report-card h2 {
+    font-size: 1.2em;
+    color: var(--primary-color);
+    margin-top: 0;
+    margin-bottom: 15px;
+    position: relative;
+    padding-left: 15px;
+}
+
+.report-card h2::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+}
+
+.report-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.report-card ul li {
+    font-size: 0.95em;
+    line-height: 1.6;
+    color: var(--text-color-light);
+    margin-bottom: 8px;
+    position: relative;
+    padding-left: 20px;
+}
+
+.report-card ul li::before {
+    content: '•';
+    color: var(--primary-color);
+    position: absolute;
+    left: 0;
+    font-size: 1.2em;
+    line-height: 1;
+}
+
+.back-button {
+    background-color: var(--primary-color);
+    color: var(--active-link-text);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 1em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-decoration: none;
+}
+
+.back-button:hover {
+    background-color: #4CAF50;
+}
+
+/* 🔥 GRID DE TARJETAS DE REPORTES */
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* Responsive: en pantallas pequeñas vuelve a 1 columna */
+@media (max-width: 768px) {
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+
+<section class="reports-section">
+    <h1><i class="fas fa-file-alt"></i> MODULO DE REPORTES</h1>
+
+    <div class="reports-grid">
+
+    <div class="report-card">
+        <a href="{% url 'reportes:reporte_ventas' %}" class="back-button">
+            <i class="fas fa-chevron-right"> </i>  Reporte de ventas
+        </a>
+        <br>
+        <ul>
+            <li>Consulta el historial de ventas por día, mes o año.</li>
+            <li>Visualiza el desempeño de las ventas.</li>
+            <li>Analiza ingresos y tendencias.</li>
+        </ul>
+    </div>
+
+    <div class="report-card">
+        <a href="{% url 'reportes:reporte_inventario' %}" class="back-button">
+            <i class="fas fa-chevron-right"> </i>  Reporte de inventario
+        </a>
+        <br>
+        <ul>
+            <li>Revisa existencias, productos más vendidos y niveles de stock.</li>
+        </ul>
+    </div>
+
+    <div class="report-card">
+        <a href="{% url 'reportes:submenu_compras' %}" class=" back-button ">
+            <i class="fas fa-chevron-right "></i>  Reporte de Compras
+        </a>
+        <br>
+        <ul>
+            <li>Visualiza tus compras por mes o semanas.</li>
+        </ul>
+    </div>
+
+    <div class="report-card">
+    <a href="{% url 'reportes:ganancias' %}" class="back-button">
+        <i class="fas fa-chevron-right"></i> Reporte de Ganancias
+    </a>
+    <br>
+    <ul>
+        <li>Analiza la ganancia real del negocio.</li>
+        <li>Visualiza resultados por rango de fechas.</li>
+        <li>Exporta el reporte en PDF o imprímelo.</li>
+    </ul>
+</div>
+
+    <div class="report-card">
+    <a href="{% url 'reportes:reporte_gastos' %}" class="back-button">
+        <i class="fas fa-chevron-right"></i> Reporte de Gastos
+    </a>
+    <br>
+    <ul>
+        <li>Visualiza todos los gastos del negocio.</li>
+        <li>Analiza egresos operativos y administrativos.</li>
+        <li>Exporta el reporte en PDF o imprímelo.</li>
+    </ul>
+</div>
+</div>
+</section>
+
+{% endblock content %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+/* ========================= */
+/* ESTILOS DEVOLUCIONES */
+/* ========================= */
+
+:root {
+  --main-blue: #5C6BC0;
+  --main-green: #198754;
+}
+
+/* Contenedor general */
+.reports-section {
+  padding: 20px;
+}
+
+.report-card {
+  background: transparent;
+}
+
+/* Barra superior */
+.table-header-bar {
+  background-color: var(--main-blue);
+  padding: 15px 25px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.table-header-bar h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.4em;
+  font-weight: 600;
+}
+
+/* Botón nueva devolución */
+.boton-container {
+  margin-bottom: 25px;
+}
+
+.btn-nueva-compra {
+  background-color: var(--main-green);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.btn-nueva-compra:hover {
+  background-color: #157347;
+  color: white;
+}
+
+/* Tabla */
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.custom-table thead {
+  background-color: var(--main-blue);
+  color: white;
+  text-transform: uppercase;
+  font-size: 0.85em;
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 14px 16px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+.custom-table tbody tr:hover {
+  background-color: #f5f6fa;
+}
+
+/* Total */
+.text-success {
+  color: var(--main-green);
+  font-weight: 700;
+}
+
+/* Acciones */
+.acciones {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-detalle {
+  background-color: var(--main-blue);
+  padding: 6px 12px;
+  border-radius: 5px;
+  color: white;
+  text-decoration: none;
+  font-size: 0.9em;
+}
+
+.btn-detalle:hover {
+  background-color: #4a59a0;
+  color: white;
+}
+
+/* ========================= */
+/* MODO OSCURO */
+/* ========================= */
+
+.dark-mode .table-responsive {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.dark-mode .custom-table {
+  background: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+}
+
+.dark-mode .custom-table thead {
+  background-color: var(--main-blue) !important;
+}
+
+.dark-mode .custom-table th,
+.dark-mode .custom-table td {
+  color: var(--text-color-dark) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .custom-table tbody tr:hover {
+  background-color: var(--secondary-color) !important;
+}
+
+.dark-mode .text-success {
+  color: #4CAF50 !important;
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+
+<section class="reports-section">
+  <div class="report-card">
+
+    <!-- TÍTULO -->
+    <div class="table-header-bar">
+      <h2>
+        <i class="fas fa-undo-alt"></i> DEVOLUCIONES
+      </h2>
+    </div>
+
+    <!-- BOTÓN -->
+    <div class="boton-container">
+      <a href="{% url 'devoluciones:crear' %}" class="btn-nueva-compra">
+        <i class="fas fa-plus"></i> Nueva devolución
+      </a>
+    </div>
+
+    <!-- TABLA O MENSAJE -->
+    {% if devoluciones %}
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Venta</th>
+            <th>Total</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in devoluciones %}
+          <tr>
+            <td>{{ d.id }}</td>
+            <td>{{ d.fecha|date:"d/m/Y H:i" }}</td>
+            <td>{{ d.cliente }}</td>
+            <td>#{{ d.venta.id }}</td>
+            <td class="text-success">$ {{ d.total }}</td>
+            <td class="acciones">
+              <a href="{% url 'devoluciones:detalle' d.id %}" class="btn-detalle">
+                <i class="fas fa-eye"></i> Ver
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center mt-4">
+      <i class="fas fa-info-circle"></i> No hay devoluciones registradas aún.
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

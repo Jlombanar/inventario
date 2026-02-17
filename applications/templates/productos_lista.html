@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+{% load formato_filters %}
+{% block title %}Lista de Productos{% endblock %}
+
+{% block content %}
+<section class="reports-section">
+    <h1><i class="fas fa-box"></i> Lista de Productos</h1>
+
+    <div class="back-button-container">
+        <a href="{% url 'producto_crear' %}" class="back-button">
+            <i class="fas fa-plus"></i> Agregar Producto
+        </a>
+    </div>
+
+    <div class="report-card">
+        {% if productos %}
+        <table class="custom-table" id="tablaProductos">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>
+                    Nombre 
+                    <button class="sort-btn" onclick="ordenarPorNombre()">⬍</button>
+                </th>
+                <th>
+                    Categoría 
+                    <select id="filtroCategoria" 
+                            onchange="window.location.href = '?categoria=' + this.value + '&orden={{ orden_actual }}'" 
+                            class="filtro-select">
+                        <option value="">Todas</option>
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria }}" 
+                                    {% if categoria|lower == categoria_seleccionada|lower %}selected{% endif %}>
+                                {{ categoria }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </th>
+                <th>
+                    Precio 
+                    <button class="sort-btn" onclick="ordenarPorPrecio()">⬍</button>
+                </th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        
+        <tbody>
+            {% for producto in productos %}
+            <tr>
+                <td>{{ productos.start_index|add:forloop.counter0 }}</td>
+                <td class="nombre">{{ producto.nombre }}</td>
+                <td class="categoria">{{ producto.categoria }}</td> 
+                <td class="precio" data-precio="{{ producto.precio }}">
+                    {{ producto.precio|simbolo_moneda:"$" }}
+                </td>
+                <td>{{ producto.stock }}</td>
+                <td class="acciones">
+                    <a href="{% url 'producto_editar' producto.id %}" class="btn-editar">
+                        <i class="fas fa-pen"></i> Editar
+                    </a>
+                    <a href="{% url 'producto_eliminar' producto.id %}" class="btn-eliminar">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+        
+        {# BLOQUE DE PAGINACIÓN CORRECTO #}
+        {% if productos.has_other_pages %}
+            <div class="pagination-container">
+                <ul class="pagination">
+                    
+                    {# Botón ANTERIOR #}
+                    <li class="page-item {% if not productos.has_previous %}disabled{% endif %}">
+                        <a class="page-link" 
+                            href="{% if productos.has_previous %}?page={{ productos.previous_page_number }}&categoria={{ categoria_seleccionada }}&orden={{ orden_actual }}{% else %}#{% endif %}">
+                             Anterior
+                        </a>
+                    </li>
+
+                    {# Enlaces de páginas (números) #}
+                    {% for i in productos.paginator.page_range %}
+                        {% if productos.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ i }}&categoria={{ categoria_seleccionada }}&orden={{ orden_actual }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {# Botón SIGUIENTE #}
+                    <li class="page-item {% if not productos.has_next %}disabled{% endif %}">
+                        <a class="page-link" 
+                            href="{% if productos.has_next %}?page={{ productos.next_page_number }}&categoria={{ categoria_seleccionada }}&orden={{ orden_actual }}{% else %}#{% endif %}">
+                            Siguiente
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        {% endif %}
+        {# FIN BLOQUE DE PAGINACIÓN #}
+        
+        {% else %}
+        <div class="alert alert-info text-center mt-4">
+            <i class="fas fa-info-circle"></i> No hay productos registrados aún.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+/* --- Estilos de tabla --- */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-top: 20px;
+}
+
+.custom-table thead {
+    background-color: #5C6BC0;
+    color: white;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.custom-table th, .custom-table td {
+    padding: 14px 16px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.custom-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.custom-table tbody tr:hover {
+    background-color: #f1f3f9;
+}
+
+/* --- Botones de acción --- */
+.acciones {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-editar, .btn-eliminar {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 5px;
+    color: white;
+    font-size: 0.9em;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.btn-editar {
+    background-color: #f0ad4e;
+}
+.btn-editar:hover {
+    background-color: #ec971f;
+}
+.btn-eliminar {
+    background-color: #d9534f;
+}
+.btn-eliminar:hover {
+    background-color: #c9302c;
+}
+
+/* --- Botón Agregar Producto --- */
+.back-button {
+    background-color: #198754;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.3s ease;
+}
+.back-button i {
+    margin-right: 8px;
+}
+.back-button:hover {
+    background-color: #157347;
+}
+
+/* Espaciado entre botón y tabla */
+.back-button-container {
+    margin-bottom: 25px;
+}
+
+/* --- Encabezado principal --- */
+h1 {
+    background-color: #5C6BC0;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 1.4em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* --- Estilos añadidos --- */
+.sort-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9em;
+    color: white;
+    margin-left: 5px;
+}
+.sort-btn:hover {
+    color: #dcdcdc;
+}
+
+.filtro-select {
+    border: none;
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-size: 0.85em;
+    margin-left: 5px;
+}
+.filtro-select:focus {
+    outline: none;
+}
+
+/* === ADAPTACIÓN AL MODO OSCURO: LISTA DE PRODUCTOS === */
+
+/* 1. Encabezado principal (h1) - Mantenemos el azul */
+.dark-mode h1 {
+    background-color: #5C6BC0 !important; /* Mantiene el azul original */
+    color: white !important; /* Asegura el texto blanco */
+}
+
+/* 2. Tarjeta principal que contiene la tabla (.report-card o .custom-table) */
+/* El .custom-table tiene el fondo blanco por defecto, lo modificaremos */
+.dark-mode .custom-table {
+    background: var(--card-bg) !important; /* Fondo oscuro de la tarjeta */
+    box-shadow: none !important;
+}
+
+/* 3. Encabezado de la tabla (<thead>) - Mantenemos el azul */
+.dark-mode .custom-table thead {
+    background-color: #5C6BC0 !important; /* Mantiene el azul original */
+    color: white !important; /* Asegura el texto blanco */
+}
+
+/* 4. Celdas de encabezado (th) y cuerpo (td) */
+.dark-mode .custom-table th, 
+.dark-mode .custom-table td {
+    color: var(--text-color-dark) !important; /* Texto claro en general */
+    border-bottom: 1px solid var(--border-color) !important; /* Borde oscuro */
+}
+
+/* 5. Filas pares y hover (<tbody> tr) */
+.dark-mode .custom-table tbody tr:nth-child(even) {
+    background-color: var(--card-bg) !important; /* Fondo de filas pares igual al fondo de la tabla */
+}
+
+.dark-mode .custom-table tbody tr:hover {
+    background-color: var(--secondary-color-hover) !important; /* Un gris ligeramente más claro al pasar el ratón */
+}
+
+/* 6. Filtro de Categoría (select) */
+.dark-mode .filtro-select {
+    background-color: var(--input-bg) !important; /* Fondo oscuro del select */
+    color: var(--text-color-dark) !important; /* Texto claro del select */
+    border: 1px solid var(--border-color) !important;
+}
+
+/* 7. Botón Agregar Producto (.back-button) */
+/* Este botón ya es verde oscuro, solo aseguramos el color de texto */
+.dark-mode .back-button {
+    background-color: #198754 !important; /* Mantener el verde */
+    color: white !important;
+}
+.dark-mode .back-button:hover {
+    background-color: #157347 !important;
+}
+
+/* 8. Botones de Acción (Editar/Eliminar) */
+/* Ya usan colores fuertes, solo aseguramos que el color de texto sea blanco */
+.dark-mode .btn-editar, 
+.dark-mode .btn-eliminar {
+    color: white !important;
+}
+
+/* --- ADAPTACIÓN DE LA PAGINACIÓN AL MODO OSCURO --- */
+.dark-mode .pagination .page-link {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+.dark-mode .pagination .page-item.active .page-link {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+.dark-mode .pagination .page-link:hover {
+    background-color: var(--secondary-color) !important;
+}
+
+/* 🎯 CAMBIOS PARA AGRANDAR Y SEPARAR LOS BOTONES 🎯 */
+.pagination .page-link {
+    padding: 10px 18px !important; /* Más relleno */
+    font-size: 1.1em !important; /* Texto más grande */
+    border-radius: 5px !important; 
+}
+.pagination .page-item {
+    margin-right: 5px; /* Separación */
+}
+
+/* --- Estilos para el Contenedor de Paginación --- */
+.pagination-container {
+    display: flex;
+    justify-content: center; /* 👈 ESTO CENTRA LOS BOTONES HORIZONTALMENTE */
+    margin-top: 25px;
+    margin-bottom: 25px; /* Añade un poco de espacio debajo también */
+}
+
+/* --- Estilos para la Paginación --- */
+
+.pagination {
+    display: flex;
+    padding-left: 0;
+    list-style: none;
+    /* Quitamos el borde general del ul, ya que cada li tendrá el suyo */
+}
+
+.page-item {
+    /* Eliminamos el margen para que los botones estén unidos, como en tu ejemplo */
+    margin: 0;
+}
+
+.page-link {
+    display: block;
+    padding: 10px 18px; 
+    font-size: 1.1em;
+    text-decoration: none;
+    font-weight: 500;
+    
+    /* Estilos del botón inactivo (similar al modo oscuro) */
+    background-color: var(--card-bg, #333); /* Fondo oscuro (usa la variable si está definida) */
+    color: var(--text-color-dark, #ccc); /* Texto claro */
+    border: 1px solid var(--border-color, #444); /* Borde sutil */
+    
+    /* Bordes redondeados */
+    border-radius: 0; 
+    transition: all 0.2s;
+}
+
+/* Redondeo de bordes específicos (para unirlos como en la imagen) */
+.page-item:first-child .page-link {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.page-item:last-child .page-link {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* Asegura que los bordes laterales estén unidos y no se dupliquen */
+.page-item:not(:first-child) .page-link {
+    margin-left: -1px;
+}
+
+
+/* Estilo de botón ACTIVO (el morado/azul de la imagen) */
+.page-item.active .page-link {
+    background-color: #5C6BC0; /* Color activo (el que usas en el encabezado de la tabla) */
+    border-color: #5C6BC0;
+    color: white;
+    z-index: 1; /* Asegura que el botón activo esté visible */
+}
+
+/* Estilo al pasar el ratón */
+.page-link:hover {
+    background-color: #4C59A7; /* Un tono un poco más oscuro que el color primario */
+    color: white;
+    border-color: #4C59A7;
+}
+ 
+/* --- Adaptación al modo oscuro (asegura consistencia) --- */
+.dark-mode .page-link {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+.dark-mode .page-link:hover {
+    background-color: var(--secondary-color, #444) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--secondary-color, #444) !important;
+}
+.dark-mode .page-item.active .page-link {
+    background-color: #5C6BC0 !important; /* Mantiene el color primario para el activo */
+    border-color: #5C6BC0 !important;
+    color: white !important;
+}
+
+</style>
+
+<script>
+let ordenNombreAsc = true;
+let ordenPrecioAsc = true;
+
+function ordenarPorNombre() {
+    const tabla = document.getElementById("tablaProductos").tBodies[0];
+    const filas = Array.from(tabla.rows);
+    filas.sort((a, b) => {
+        const nombreA = a.querySelector(".nombre").textContent.trim().toLowerCase();
+        const nombreB = b.querySelector(".nombre").textContent.trim().toLowerCase();
+        return ordenNombreAsc ? nombreA.localeCompare(nombreB) : nombreB.localeCompare(nombreA);
+    });
+    filas.forEach(f => tabla.appendChild(f));
+    ordenNombreAsc = !ordenNombreAsc;
+}
+
+function ordenarPorPrecio() {
+    const tabla = document.getElementById("tablaProductos").tBodies[0];
+    const filas = Array.from(tabla.rows);
+    filas.sort((a, b) => {
+        const precioA = parseFloat(a.querySelector(".precio").dataset.precio);
+        const precioB = parseFloat(b.querySelector(".precio").dataset.precio);
+        return ordenPrecioAsc ? precioA - precioB : precioB - precioA;
+    });
+    filas.forEach(f => tabla.appendChild(f));
+    ordenPrecioAsc = !ordenPrecioAsc;
+}
+
+</script>
+{% endblock %}

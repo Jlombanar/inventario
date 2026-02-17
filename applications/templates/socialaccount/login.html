@@ -1,0 +1,14 @@
+{% load socialaccount %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="refresh" content="0;url={% provider_login_url 'google' process='login' %}">
+</head>
+<body>
+    <p>Redirigiendo a Google...</p>
+    <script>
+        window.location.href = "{% provider_login_url 'google' process='login' %}";
+    </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+    body {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #f8fafc, #ffffff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Inter', system-ui, sans-serif;
+        margin: 0;
+        }
+
+    .login-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 2.8rem;
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+        }
+
+    h2 {
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 0.4rem;
+        color: #0f172a;
+        }
+
+        .login-subtitle {
+        text-align: center;
+        color: #64748b;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 0.7rem 0.9rem;
+        border: 1px solid #e5e7eb;
+        }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+        }
+
+    .btn-primary {
+        background-color: #2563eb;
+        border: none;
+        border-radius: 999px;
+        padding: 0.7rem;
+        font-weight: 600;
+        color: white;
+        }
+
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+        }
+
+        /* Enlaces */
+        a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    .btn-google {
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #e5e7eb;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0.6rem;
+        transition: all 0.2s ease;
+        }
+
+    .btn-google:hover {
+        background: #f1f5f9;
+        transform: translateY(-1px);
+        }
+
+        .divider {
+            text-align: center;
+            color: #8b949e;
+            margin: 0.8rem 0;
+        }
+
+    .btn-volver {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        background-color: white;
+        color: #0f172a;
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-weight: 500;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+    .btn-volver:hover {
+      background-color: #a7f3d0; /* Verde claro */
+      color: #0f172a;
+      text-decoration: none;
+    }
+
+    /* ⭐ Botón de Google estilo REGISTRO */
+.btn-google {
+  background-color: #21262d;
+  color: #f0f6fc;
+  border: 1px solid #30363d;
+  font-weight: 600;
+  transition: transform 0.2s ease-in-out;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-google:hover {
+  transform: scale(1.03);
+  background-color: #30363d;
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* 🎯 NUEVO ESTILO DE NOTIFICACIONES - Igual al Dashboard */
+.message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Estilos personalizados para las alertas */
+.custom-alert {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Alerta de error (roja) */
+.custom-alert.alert-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #dc2626;
+}
+
+/* Alerta de éxito (verde) */
+.custom-alert.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border-left: 4px solid #10b981;
+}
+
+/* Alerta de info (azul) */
+.custom-alert.alert-info {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+}
+
+/* Alerta de advertencia (amarilla) */
+.custom-alert.alert-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+    border-left: 4px solid #f59e0b;
+}
+
+/* Botón de cerrar personalizado */
+.custom-alert .btn-close {
+    filter: none;
+    opacity: 0.6;
+    font-size: 1.2rem;
+    padding: 0;
+    margin-left: auto;
+}
+
+.custom-alert .btn-close:hover {
+    opacity: 1;
+}
+
+/* Animación de entrada */
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 1. Ajusta el padding del input para dejar espacio al icono */
+.position-relative input.form-control {
+    padding-right: 3.5rem !important;
+}
+
+/* 2. Estilos para el botón contenedor: Quita fondo, borde y ajusta posición final */
+.position-relative #toggle-password {
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0; /* Asegura que no haya padding en el botón */
+    right: 1rem !important; /* Ajuste para moverlo un poco a la izquierda del borde */
+    z-index: 10;
+}
+
+/* 3. Estilos para los iconos SVG (tamaño y color inicial) */
+.position-relative #toggle-password svg {
+    display: block;
+
+    width: 20px; /* Define el tamaño para que no sea un punto */
+    height: 20px;
+    color: #8b949e; /* Color del icono */
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+/* 4. Efecto Hover para el color del icono */
+.position-relative #toggle-password:hover svg {
+    color: #c9d1d9;
+}
+.hidden {
+    display: none !important;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 0.3rem;
+}
+
+    </style>
+</head>
+<body>
+
+<!-- 🔹 Botón Volver -->
+  <a href="{% url 'home' %}" class="btn-volver">
+    <i class="bi bi-arrow-left"></i> Volver
+  </a>
+
+<div class="login-card">
+    <h2>Iniciar Sesión</h2>
+    <p class="login-subtitle">Accede a tu cuenta</p>
+
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+    <label class="form-label">Usuario</label>
+    <input type="text" name="username" class="form-control" placeholder="tu_usuario" required>
+</div>
+        <div class="mb-3"> 
+    <label class="form-label">Contraseña</label>
+
+    <div class="position-relative">
+    <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+    
+    <button 
+        type="button" 
+        id="toggle-password"
+        class="position-absolute end-0 top-50 translate-middle-y"
+    >
+        <svg id="eye-icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
+        
+        <svg id="eye-icon-closed" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+        </svg>
+    </button>
+    </div>
+</div>
+        <div class="d-flex justify-content-between mb-3">
+            <small><a href="{% url 'password_reset_request' %}">¿Olvidaste tu contraseña?</a></small>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 ">Iniciar sesión</button>
+    </form>
+
+    <a href="{% provider_login_url 'google' process='login' %}" class="btn btn-google w-100 mt-3">
+    <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20">
+    Iniciar sesión con Google
+</a>
+
+
+
+    <p class="text-center mt-3">
+        ¿Aún no tienes una cuenta? <a href="{% url 'registro' %}">Crear nueva cuenta</a>
+    </p>
+</div>
+
+{# 🎯 MENSAJES CON NUEVO ESTILO - Fuera del login-card #}
+{% if messages %}
+    <div class="message-container">
+        {% for message in messages %}
+            <div id="alerta-{{ forloop.counter }}" 
+                 class="custom-alert alert-{{ message.tags }} autocerrar" 
+                 role="alert">
+                {% if message.tags == 'error' %} 
+                {% elif message.tags == 'success' %}
+                    ✅ 
+                {% elif message.tags == 'warning' %}
+                    ⚠️ 
+                {% elif message.tags == 'info' %}
+                    ℹ️ 
+                {% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<script>
+    // 1. Selecciona todos los elementos con la clase 'autocerrar'
+    const toggleButton = document.getElementById('toggle-password');
+    const openEyeIcon = document.getElementById('eye-icon-open');
+    const closedEyeIcon = document.getElementById('eye-icon-closed');
+    const notificaciones = document.querySelectorAll('.autocerrar');
+    const passwordInput = document.getElementById('password');
+    // Tiempo de espera en milisegundos (ej: 4000 ms = 4 segundos)
+    const tiempoDeEspera = 4000; 
+
+    notificaciones.forEach(notificacion => {
+        // Ejecuta la función de desvanecimiento después del tiempo de espera
+        setTimeout(() => {
+            // Usa el método de Bootstrap para cerrar la alerta con un efecto de desvanecimiento (fade)
+            // Bootstrap se encarga de quitar el elemento del DOM después de la animación.
+            const alerta = bootstrap.Alert.getOrCreateInstance(notificacion);
+            alerta.close();
+
+        }, tiempoDeEspera);
+    });
+    toggleButton.addEventListener('click', function () {
+        // Asegurarse de que el campo de entrada existe antes de intentar manipularlo
+        if (passwordInput) {
+            // 3. Alternar el tipo del input entre 'password' y 'text'
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+        openEyeIcon.classList.toggle('hidden');
+        closedEyeIcon.classList.toggle('hidden');
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

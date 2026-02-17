@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+/* -------------------------------------- */
+/* === ADAPTACIÓN AL MODO OSCURO: ELIMINAR VENTA === */
+
+.dark-mode .container .card {
+    /* Fondo: Usamos un gris oscuro ligeramente más claro para que contraste con el fondo general */
+    background-color: #282828 !important; 
+    
+    /* Borde: Añadimos un borde visible para delimitar el cuadro */
+    border: 2px solid #555555 !important; 
+    
+    /* Sombra: Para que la tarjeta "flote" */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.7) !important; 
+}
+
+/* 2. Título (¿Eliminar esta venta?) */
+.dark-mode .card h4.text-danger {
+    color: #dc3545 !important; /* Rojo de peligro */
+}
+
+/* 3. Párrafos (Texto general) */
+.dark-mode .card p {
+    color: var(--text-color-dark) !important; /* Texto claro */
+}
+
+/* 4. Texto del cliente */
+.dark-mode .card p .text-dark {
+    color: var(--text-color-dark) !important; /* Texto claro */
+}
+
+/* 5. Cliente específico (Mantener el color primario, pero legible) */
+.dark-mode .card p .text-primary {
+    color: var(--primary-color) !important; 
+}
+
+/* 6. Botones de Contorno (Outline) */
+.dark-mode .btn-outline-danger {
+    color: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+.dark-mode .btn-outline-danger:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+
+.dark-mode .btn-outline-secondary {
+    /* Botón Cancelar: Usamos color claro para el texto y borde para que sea visible */
+    color: var(--text-color-dark) !important; 
+    border-color: var(--text-color-dark) !important; 
+}
+.dark-mode .btn-outline-secondary:hover {
+    background-color: #6c757d !important; 
+    color: white !important;
+}
+
+/* -------------------------------------- */
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4 p-4 mx-auto" style="max-width: 450px;"> 
+        <div class="text-center mb-3">
+            <h4 class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> ¿Eliminar Compra?</h4>
+            <p class="mb-1">¿Estás seguro de que deseas eliminar la compra:</p>
+            <p class="fw-semibold text-dark">
+                Compra #: <span class="text-primary">{{ compra.id }}</span><br>
+            </p>
+        </div>
+        <form method="POST" class="d-flex justify-content-center gap-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger px-4">Sí, eliminar</button>
+            <a href="{% url 'compras:lista' %}" class="btn btn-outline-secondary px-4">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

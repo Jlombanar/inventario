@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load formato_filters %}
+{% block title %}Reporte de Gastos Mensuales{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* =========================================
+   FORZAR COMPORTAMIENTO SEGÚN BASE.HTML
+   ========================================= */
+
+/* 1. Fondo de la sección: Usamos la variable de base.html */
+.gastos-section {
+    padding: 30px;
+    background-color: var(--content-bg);
+    color: var(--text-color-dark);
+    min-height: 100vh;
+}
+
+/* 2. Cartas: Usamos var(--card-bg) para que cambien solas */
+.custom-card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* 3. Header bar (la azul/morada superior) */
+.header-bar {
+    background: var(--primary-color);
+    color: #ffffff !important;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem;
+}
+
+/* 4. Descripción */
+.description-text {
+    color: var(--text-color-light) !important;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+
+/* 5. Tabla personalizada */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.custom-table thead th {
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    padding: 15px;
+    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.custom-table tbody td {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 15px;
+    font-size: 0.95rem;
+}
+
+.custom-table tbody tr:hover td {
+    background-color: var(--input-bg) !important;
+    transition: background-color 0.2s ease;
+}
+
+/* 6. Mensaje cuando no hay datos */
+.no-data-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-color-light) !important;
+    font-style: italic;
+}
+
+/* 7. Botones */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: none;
+    transition: all 0.3s ease;
+    margin-right: 10px;
+}
+
+.btn-back:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(6, 43, 248, 0.623);
+    color: #ffffff !important;
+}
+
+.btn-back i {
+    margin-right: 8px;
+}
+
+.btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-pdf:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.5);
+    color: #ffffff !important;
+}
+
+.btn-pdf i {
+    margin-right: 8px;
+}
+
+/* 8. Formato de moneda destacado */
+.currency-highlight {
+    font-weight: 600;
+    color: var(--success-color, #28a745);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="gastos-section">
+    <!-- Header principal -->
+    <div class="header-bar">
+        <i class="fas fa-chart-line me-3"></i> Reporte de Gastos Mensuales
+    </div>
+
+    <!-- Descripción -->
+    <div class="custom-card">
+        <p class="description-text">
+            <i class="fas fa-info-circle me-2"></i>
+            Este informe muestra la suma total de dinero gastado en compras por mes y año.
+        </p>
+    </div>
+
+    <!-- Tabla de datos -->
+    <div class="custom-card">
+        <h6 class="mb-4" style="color: var(--text-color-dark); font-weight: 600; text-transform: uppercase; font-size: 0.9rem;">
+            <i class="fas fa-table me-2"></i> Total Gastado por Mes
+        </h6>
+        
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-calendar-alt me-2"></i>Mes y Año</th>
+                        <th><i class="fas fa-dollar-sign me-2"></i>Total Gastado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.mes }}</td>
+                        <td class="currency-highlight">{{ item.total|simbolo_moneda:"$" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="no-data-message">
+                            <i class="fas fa-inbox fa-2x mb-3" style="opacity: 0.3;"></i>
+                            <br>
+                            No hay datos de compras para mostrar en este reporte.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="custom-card d-flex justify-content-start align-items-center">
+        <a href="{% url 'reportes:submenu_compras' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+        <a href="{% url 'reportes:descargar_pdf_gastos_mensuales' %}" class="btn-pdf">
+            <i class="fas fa-file-pdf"></i> Descargar PDF
+        </a>
+    </div>
+</section>
+{% endblock %}

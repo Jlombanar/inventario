@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{% if form.instance.pk %}Editar{% else %}Crear{% endif %} Proveedor
+{% endblock %}
+
+{% block content %}
+
+<div class="card-centered">
+
+  <div class="proveedor-header-box mb-4">
+    <h3 class="proveedor-title">
+      {% if form.instance.pk %}Editar{% else %}Crear{% endif %} Proveedor
+    </h3>
+    <p class="proveedor-subtitle">
+      Completa los datos del proveedor y guarda los cambios.
+    </p>
+  </div>
+
+  <div class="card shadow-sm p-4">
+    <form method="post">
+      {% csrf_token %}
+
+      {# ERRORES GENERALES DEL FORMULARIO #}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="mb-3">
+
+          {{ field.label_tag }}
+          {{ field }}
+
+          {# ERRORES DEL CAMPO (SOLO AQUÍ) #}
+          {% if field.errors %}
+            <div class="text-danger mt-1">
+              {% for error in field.errors %}
+                {{ error }}
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# HELP TEXT SOLO SI NO HAY ERROR #}
+          {% if field.help_text and not field.errors %}
+            <small class="form-text text-muted">
+              {{ field.help_text|safe }}
+            </small>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+
+      <div class="text-end mt-3">
+        <button type="submit" class="btn btn-success">Guardar</button>
+        <a href="{% url 'lista_proveedores' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<!-- ESTILOS -->
+<style>
+.proveedor-header-box {
+    background: #ffffff;
+    padding: 20px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.proveedor-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #3f51b5;
+}
+
+.proveedor-subtitle {
+    margin: 5px 0 0;
+    font-size: 1rem;
+    color: #6b7280;
+}
+
+/* === MODO OSCURO === */
+.dark-mode .proveedor-header-box {
+    background: var(--card-bg) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .proveedor-title {
+    color: var(--primary-color) !important;
+}
+
+.dark-mode .proveedor-subtitle {
+    color: var(--text-color-light) !important;
+}
+
+.dark-mode .card.shadow-sm {
+    background: var(--card-bg) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+}
+
+.dark-mode .card label {
+    color: var(--text-color-dark) !important;
+    font-weight: 600;
+}
+
+.dark-mode .card input,
+.dark-mode .card select,
+.dark-mode .card textarea {
+    background-color: var(--input-bg) !important;
+    color: var(--text-color-dark) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .btn-secondary {
+    background-color: #6c757d !important;
+    color: white !important;
+}
+
+.dark-mode .btn-secondary:hover {
+    background-color: #5a6268 !important;
+}
+
+.dark-mode .text-danger {
+    color: var(--danger-color) !important;
+    font-size: 0.9rem;
+}
+</style>
+
+{% endblock %}

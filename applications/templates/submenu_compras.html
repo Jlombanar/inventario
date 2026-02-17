@@ -1,0 +1,144 @@
+{% extends "base.html" %} 
+{% block titulo %}Menú de Reportes de Compras{% endblock %}
+
+
+{% block extra_styles %}
+
+<style>
+
+/* --- NUEVA REGLA: Fondo Dinámico para el Contenedor de Reportes --- */
+
+/* MODO CLARO (Default) */
+.card-reportes-bg {
+    background-color: var(--card-bg) !important; /* Será #FFFFFF */
+    border: 1px solid var(--border-color) !important; /* Será #E0E0E0 */
+}
+
+/* MODO OSCURO (Se aplica al tener la clase .dark-mode en el body) */
+.dark-mode .card-reportes-bg {
+    background-color: var(--card-bg) !important; /* Será #333333 */
+    border-color: var(--border-color) !important; /* Será #444444 */
+}
+/* --- Estilos para las Tarjetas del Sub-menú --- */
+
+/* --- Estilo Específico para el Encabezado del Sub-menú de Compras --- */
+.header-reporte-compras {
+    /* Color morado de la tarjeta "Compras Mensuales" */
+    background-color: #6a6ee0 !important;
+}
+
+.menu-card {
+    text-decoration: none !important;
+    color: inherit;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3) !important;
+    border-color: #58a6ff;
+}
+
+.primary-card {
+    background-color: #6a6ee0; /* Morado/Azul */
+    color: #ffffff;
+}
+.primary-card:hover {
+    background-color: #797ee7;
+}
+
+.success-card {
+    background-color: #28a745; /* Verde */
+    color: #ffffff;
+}
+.success-card:hover {
+    background-color: #208e38;
+}
+
+.info-card {
+    background-color: #17a2b8; /* Cyan */
+    color: #ffffff;
+}
+.info-card:hover {
+    background-color: #148f9f;
+}
+
+.menu-card .text-muted {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid">
+
+    {# Contenedor del Título con Color Personalizado #}
+    <div class="d-sm-flex align-items-center justify-content-between mb-4 
+                header-reporte-compras text-white p-3 rounded shadow">
+        <h1 class="h3 mb-0">📊 Sub-menú de Reportes de Compras</h1>
+    </div>
+
+    <p class="mb-4 text-muted">Selecciona el tipo de informe de compras que deseas generar:</p>
+
+    {# Nuevo contenedor para todas las tarjetas (Siguiendo el estilo de las gráficas/paneles) #}
+    <div class="card shadow mb-4 card-reportes-bg">
+        
+        <div class="card-body">
+            <div class="row">
+                
+                {# Tarjeta 1: Compras Mensuales (Estilo Primario) #}
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'reportes:compras_mensual' %}" 
+                       class="card shadow h-100 py-3 menu-card primary-card">
+                        <div class="card-body">
+                            <div class="text-center">
+                                <i class="fas fa-calendar-alt fa-3x mb-3"></i>
+                                <div class="h5 mb-1 font-weight-bold">Compras Mensuales</div>
+                                <p class="mt-2 mb-0" style="font-size: 0.9rem;">Total gastado mes a mes.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                {# Tarjeta 2: Compras por Proveedor (Estilo Success) #}
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'reportes:compras_proveedor' %}" 
+                       class="card shadow h-100 py-3 menu-card success-card">
+                        <div class="card-body">
+                            <div class="text-center">
+                                <i class="fas fa-truck-moving fa-3x mb-3"></i>
+                                <div class="h5 mb-1 font-weight-bold">Compras por Proveedor</div>
+                                <p class="mt-2 mb-0" style="font-size: 0.9rem;">Ranking de gastos por proveedor.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                {# Tarjeta 3: Compras por Categoría (Estilo Info) #}
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'reportes:compras_categoria' %}" 
+                       class="card shadow h-100 py-3 menu-card info-card">
+                        <div class="card-body">
+                            <div class="text-center">
+                                <i class="fas fa-tags fa-3x mb-3"></i>
+                                <div class="h5 mb-1 font-weight-bold">Compras por Categoría</div>
+                                <p class="mt-2 mb-0" style="font-size: 0.9rem;">Análisis de inversión por tipo de producto.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{% url 'reportes:dashboard' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver </a>
+    </div>
+
+</div>
+{% endblock %}

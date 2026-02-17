@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+/* =========================================
+   FORZAR COMPORTAMIENTO SEGÚN BASE.HTML
+   ========================================= */
+
+/* 1. Fondo de la sección: Usamos la variable de base.html */
+.devoluciones-section {
+    padding: 30px;
+    background-color: var(--content-bg);
+    color: var(--text-color-dark);
+    min-height: 100vh;
+}
+
+/* 2. Cartas: Usamos var(--card-bg) para que cambien solas */
+.custom-card {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* 3. Inputs y Selects: Usamos las variables de base.html */
+.form-control, .form-select {
+    background-color: var(--input-bg) !important;
+    color: var(--input-text) !important;
+    border: 1px solid var(--input-border) !important;
+    height: 45px;
+}
+
+/* 4. Textos y Títulos: Forzamos a que sigan el modo */
+.form-label, .custom-card h6 {
+    color: var(--text-color-dark) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+/* 5. Tabla: Adaptación total */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+.custom-table thead th {
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    padding: 15px;
+    border: none;
+}
+
+.custom-table tbody td {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 15px;
+}
+
+/* 6. Header bar */
+.header-bar {
+    background: var(--primary-color);
+    color: #ffffff !important;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+/* 7. Botones y extras */
+.btn-save {
+    background-color: var(--danger) !important;
+    color: #ffffff !important;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-save:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(252, 4, 0, 0.678);
+}
+
+.btn-save:disabled {
+    background-color: var(--border-color) !important;
+    color: var(--text-color-light) !important;
+    opacity: 0.5;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(6, 43, 248, 0.623);
+    color: #ffffff !important;
+}
+
+.btn-back i {
+    margin-right: 8px;
+}
+
+#productosBody td {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-light) !important;
+}
+
+/* ========================================
+   ESTILOS DEL BUSCADOR
+   ======================================== */
+.search-wrapper {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-color-light);
+    pointer-events: none;
+}
+
+#buscarVenta {
+    padding-left: 45px;
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 0 0 8px 8px;
+    display: none;
+}
+
+.search-results.show {
+    display: block;
+}
+
+.search-result-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+}
+
+.search-result-item:hover {
+    background-color: var(--input-bg);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.result-venta-id {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 0.9rem;
+}
+
+.result-cliente {
+    font-weight: 600;
+    color: var(--text-color-dark);
+    margin-bottom: 4px;
+}
+
+.result-details {
+    font-size: 0.85rem;
+    color: var(--text-color-light);
+}
+
+.no-results {
+    padding: 15px;
+    text-align: center;
+    color: var(--text-color-light);
+}
+
+.loading-search {
+    padding: 15px;
+    text-align: center;
+    color: var(--text-color-light);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="devoluciones-section">
+    <div class="header-bar">
+        <i class="fas fa-undo-alt me-3"></i> Nueva devolución
+    </div>
+
+    <div class="custom-card">
+        <div class="row g-4">
+            <!-- ✅ NUEVO BUSCADOR -->
+            <div class="col-md-6">
+                <label class="form-label">Buscar venta por cliente</label>
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input 
+                        type="text" 
+                        id="buscarVenta" 
+                        class="form-control" 
+                        placeholder="Buscar por nombre, teléfono o documento..."
+                        autocomplete="off"
+                    >
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+            </div>
+
+            <!-- SELECT ORIGINAL -->
+            <div class="col-md-6">
+                <label class="form-label">O seleccione de la lista</label>
+                <select id="ventaSelect" class="form-select">
+                    <option value="">Seleccione una venta...</option>
+                    {% for venta in ventas %}
+                        <option value="{{ venta.id }}">Venta #{{ venta.id }} - {{ venta.cliente }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Motivo (opcional)</label>
+                <textarea id="motivo" class="form-control" rows="2" placeholder="Escriba el motivo..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-card">
+        <h6 class="mb-4">Detalle de Productos</h6>
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cant. Vendida</th>
+                        <th>Precio Unit.</th>
+                        <th>Cant. a Devolver</th>
+                    </tr>
+                </thead>
+                <tbody id="productosBody">
+                    <tr>
+                        <td colspan="4" class="text-center py-5" style="color: #666;">
+                            <i class="fas fa-search me-2"></i> Seleccione una venta
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="custom-card d-flex justify-content-between align-items-center">
+        <a href="{% url 'devoluciones:lista' %}" class="btn-back">
+            <i class="fas fa-arrow-left me-2"></i> Volver
+        </a>
+        <div style="font-size: 1.3rem; font-weight: 700;">
+            Total: <span id="totalDevuelto" style="color: var(--primary);">$ 0.00</span>
+        </div>
+        <button id="btnGuardarDevolucion" class="btn-save" disabled>
+            <i class="fas fa-save me-2"></i> Registrar Devolución
+        </button>
+    </div>
+</section>
+
+<script src="{% static 'js/devoluciones.js' %}"></script>
+{% endblock %}

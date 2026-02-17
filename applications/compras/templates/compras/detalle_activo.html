@@ -1,0 +1,46 @@
+{% load formato_filters %}
+
+<div class="w-100">
+
+  <div class="compra-detalle-info mb-3 text-center">
+    <p><strong>ID:</strong> {{ compra.id }}</p>
+    <p><strong>Proveedor:</strong> {{ compra.proveedor|default:"—" }}</p>
+    <p><strong>Tipo:</strong> {{ compra.get_tipo_display }}</p>
+    <p><strong>Total:</strong> {{ compra.total|simbolo_moneda:"S/" }}</p>
+    <p><strong>Fecha:</strong> {{ compra.fecha|date:"d/m/Y H:i" }}</p>
+  </div>
+
+  <hr>
+
+  <h5 class="mb-3 text-center">🏷️ Detalle del Activo</h5>
+
+  {% if activo %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm w-100">
+      <thead class="table-header-details">
+        <tr>
+          <th>Nombre del Activo</th>
+          <th>Valor</th>
+          <th>Fecha de Adquisición</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody class="detalle-productos-body">
+        <tr>
+          <td>{{ activo.nombre }}</td>
+          <td>{{ activo.valor|simbolo_moneda:"S/" }}</td>
+          <td>{{ activo.fecha_adquisicion|date:"d/m/Y" }}</td>
+          <td style="min-width:300px;">
+            {{ activo.descripcion|default:"Sin descripción." }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-warning text-center mt-3">
+    ⚠️ No se encontraron detalles de activo asociados a esta compra.
+  </p>
+  {% endif %}
+
+</div>

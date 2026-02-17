@@ -1,0 +1,495 @@
+{% extends "base.html" %} 
+
+{% block titulo %}Generador de Códigos de Barras{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Variables de colores */
+:root {
+  --blue: #5C6BC0;
+  --green: #198754;
+  --primary: #5C6BC0;
+  --orange: #f0ad4e;
+  --orange-hover: #ec971f;
+  --red: #d9534f;
+  --red-hover: #c9302c;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.barcode-section {
+  padding: 20px;
+}
+
+/* HEADER - Igual que productos */
+.header-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.header-bar {
+  flex: 1;
+  background-color: var(--blue);
+  padding: 16px 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-bar h4 {
+  margin: 0;
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* BOTÓN AGREGAR - Verde igual que productos */
+.btn-add-code {
+  background-color: var(--green);
+  color: white;
+  padding: 16px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-add-code:hover {
+  background-color: #157347;
+  color: white;
+}
+
+.btn-add-code i {
+  margin-right: 8px;
+}
+
+/* TARJETA DE CONTENIDO */
+.content-wrapper {
+  background: white;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  margin-bottom: 20px;
+}
+
+/* DESCRIPCIÓN */
+.content-wrapper p {
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+/* INPUTS DE CÓDIGOS */
+.codigo-input-group {
+  display: flex;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.codigo-input {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease;
+}
+
+.codigo-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(92, 107, 192, 0.1);
+}
+
+/* BOTÓN ELIMINAR CÓDIGO */
+.btn-remove-code {
+  background-color: var(--red);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-weight: 500;
+}
+
+.btn-remove-code:hover {
+  background-color: var(--red-hover);
+}
+
+/* BOTONES DE ACCIÓN */
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.btn-preview {
+  background-color: var(--blue);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-preview:hover {
+  background-color: #4C59A7;
+}
+
+.btn-preview:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-print {
+  background-color: var(--green);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-print:hover {
+  background-color: #157347;
+}
+
+.btn-print:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* ÁREA DE RESULTADO */
+.result-section {
+  background: white;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+
+.result-section h5 {
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  font-size: 1.1rem;
+}
+
+#resultadoArea {
+  background: #f9f9f9;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  padding: 30px;
+  min-height: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.barcode-item {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.1);
+  text-align: center;
+  max-width: 250px;
+}
+
+.barcode-item img {
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+.barcode-item p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+#mensajeResultado {
+  color: #999;
+  text-align: center;
+  width: 100%;
+  font-style: italic;
+}
+
+/* MODO OSCURO */
+.dark-mode .content-wrapper,
+.dark-mode .result-section {
+  background: var(--card-bg) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3) !important;
+}
+
+.dark-mode .content-wrapper p,
+.dark-mode .result-section h5 {
+  color: var(--text-color-dark) !important;
+}
+
+.dark-mode .result-section h5 {
+  color: var(--blue) !important;
+}
+
+.dark-mode .codigo-input {
+  background-color: var(--input-bg, #2b2b2b) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-mode #resultadoArea {
+  background: var(--secondary-color) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-mode .barcode-item {
+  background: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+}
+
+.dark-mode .barcode-item p {
+  color: var(--text-color-dark) !important;
+}
+
+.dark-mode #mensajeResultado {
+  color: #999 !important;
+}
+
+/* ÍCONO DE BARRAS SIEMPRE BLANCO */
+.header-bar .fa-barcode {
+  color: white !important;
+}
+
+/* MODO OSCURO - Asegurar que el ícono sea blanco */
+.dark-mode .header-bar .fa-barcode {
+  color: white !important;
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+<section class="barcode-section">
+  
+  <!-- HEADER -->
+  <div class="header-container">
+    <div class="header-bar">
+      <i class="fas fa-barcode"></i>
+      <h4>Generador de Códigos de Barras</h4>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="content-wrapper">
+    <p>Ingresa uno o más códigos para generar sus códigos de barras (ej: ID de Producto).</p>
+
+    <!-- INPUTS DINÁMICOS -->
+    <div id="codigos-inputs-container">
+      <!-- Template oculto -->
+      <div class="codigo-input-group" id="codigo-input-template" style="display: none !important;">
+        <input type="text" class="form-control codigo-input" placeholder="Código a Generar (Máx. 12 dígitos, numérico)" maxlength="12" pattern="\d+">
+      </div>
+    </div>
+
+    <!-- BOTÓN AGREGAR CÓDIGO -->
+    <button type="button" id="btn-agregar-codigo" class="btn-add-code" style="margin-top: 15px;">
+      <i class="fas fa-plus"></i> Agregar Código
+    </button>
+
+    <!-- BOTONES DE ACCIÓN -->
+    <div class="action-buttons">
+      <button id="generarBtn" class="btn-preview">
+        <i class="fas fa-eye"></i> Previsualizar
+      </button>
+      <button id="imprimirBtn" class="btn-print" disabled>
+        <i class="fas fa-print"></i> Imprimir Todos
+      </button>
+    </div>
+  </div>
+
+  <!-- ÁREA DE RESULTADO -->
+  <div class="result-section">
+    <h5>Resultado:</h5>
+    <div id="resultadoArea">
+      <p id="mensajeResultado">Presiona "Previsualizar" para ver los códigos de barras generados.</p>
+    </div>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function showCustomAlert(message) {
+        console.error("ALERTA: " + message);
+        const area = document.getElementById('resultadoArea');
+        area.innerHTML = `<div class="alert alert-warning text-center">${message}</div>` + area.innerHTML;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const codigosInputsContainer = document.getElementById('codigos-inputs-container');
+        const templateInputGroup = document.getElementById('codigo-input-template');
+        const btnAgregarCodigo = document.getElementById('btn-agregar-codigo');
+        const generarBtn = document.getElementById('generarBtn');
+        const imprimirBtn = document.getElementById('imprimirBtn');
+        
+        const resultadoArea = document.getElementById('resultadoArea');
+        const mensajeResultado = document.getElementById('mensajeResultado');
+
+        function crearBotonEliminar(inputGroup) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-remove-code';
+            btn.innerHTML = '<i class="fas fa-trash"></i>';
+            btn.title = 'Eliminar Código';
+
+            btn.onclick = function() {
+                const totalCampos = codigosInputsContainer.children.length;
+
+                if (totalCampos > 1) {
+                    inputGroup.remove();
+                } else {
+                    const input = inputGroup.querySelector('.codigo-input');
+                    input.value = '';
+                    resultadoArea.innerHTML = '';
+                    mensajeResultado.textContent = 'Presiona "Previsualizar" para ver los códigos de barras generados.';
+                    resultadoArea.appendChild(mensajeResultado);
+                }
+                checkAndGenerateStatus();
+            };
+
+            return btn;
+        }
+
+        function clonarCampo(valorInicial = '') {
+            const nuevoInputGroup = templateInputGroup.cloneNode(true);
+            nuevoInputGroup.style.display = 'flex';
+
+            const nuevoInput = nuevoInputGroup.querySelector('.codigo-input');
+            nuevoInput.value = valorInicial;
+
+            const btnEliminar = crearBotonEliminar(nuevoInputGroup);
+            nuevoInputGroup.appendChild(btnEliminar);
+
+            nuevoInput.removeAttribute('id');
+
+            codigosInputsContainer.appendChild(nuevoInputGroup);
+            nuevoInput.focus();
+
+            nuevoInput.addEventListener('input', checkAndGenerateStatus);
+
+            return nuevoInput;
+        }
+
+        const checkAndGenerateStatus = () => {
+             const allInputs = document.querySelectorAll('.codigo-input');
+             let hasValidInput = false;
+             
+             for(const input of allInputs) {
+                 const codigo = input.value.trim();
+                 if (/^\d+$/.test(codigo) && codigo.length > 0) {
+                     hasValidInput = true;
+                     break;
+                 }
+             }
+
+             generarBtn.disabled = !hasValidInput;
+             imprimirBtn.disabled = true;
+        };
+        
+        function generarPrevisualizacion() {
+            const allInputs = document.querySelectorAll('.codigo-input');
+            
+            const codigosValidos = Array.from(allInputs)
+                .map(input => input.value.trim())
+                .filter(codigo => codigo.length > 0 && /^\d+$/.test(codigo)); 
+                
+            resultadoArea.innerHTML = ''; 
+
+            if (codigosValidos.length === 0) {
+                mensajeResultado.textContent = 'Ingresa códigos válidos y presiona "Previsualizar".';
+                resultadoArea.appendChild(mensajeResultado);
+                imprimirBtn.disabled = true;
+                return;
+            }
+            
+            codigosValidos.forEach(codigo => {
+                const urlImagen = "{% url 'configuracion:generar_imagen_codigo' %}?codigo=" + encodeURIComponent(codigo);
+                
+                const itemContainer = document.createElement('div');
+                itemContainer.className = 'barcode-item';
+                
+                const barcodeImage = document.createElement('img');
+                barcodeImage.src = urlImagen;
+                barcodeImage.alt = 'Código de Barras: ' + codigo;
+                
+                const codigoTexto = document.createElement('p');
+                codigoTexto.textContent = codigo;
+                
+                itemContainer.appendChild(barcodeImage);
+                itemContainer.appendChild(codigoTexto);
+                
+                resultadoArea.appendChild(itemContainer);
+
+                barcodeImage.onerror = function() {
+                    itemContainer.innerHTML = `<span class="text-danger">Error (${codigo}): Código inválido o no generado.</span>`;
+                };
+            });
+            
+            imprimirBtn.disabled = false;
+        }
+
+        function imprimirTodos() {
+            const allInputs = document.querySelectorAll('.codigo-input');
+            
+            const codigosParaImprimir = Array.from(allInputs)
+                .map(input => input.value.trim())
+                .filter(codigo => codigo.length > 0 && /^\d+$/.test(codigo)); 
+            
+            if (codigosParaImprimir.length === 0) {
+                showCustomAlert('No hay códigos válidos para imprimir.');
+                return;
+            }
+            
+            const codigosUnidos = codigosParaImprimir.join(',');
+            
+            const printUrl = "{% url 'configuracion:generar_codigos_barras_pdf' %}?codigo=" + encodeURIComponent(codigosUnidos);
+            window.open(printUrl, '_blank');
+        }
+
+        templateInputGroup.remove();
+        clonarCampo(''); 
+
+        btnAgregarCodigo.addEventListener('click', () => clonarCampo());
+        generarBtn.addEventListener('click', generarPrevisualizacion);
+        imprimirBtn.addEventListener('click', imprimirTodos);
+        
+        checkAndGenerateStatus();
+    });
+</script>
+{% endblock %}

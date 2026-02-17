@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Hola {{ user.first_name }}!</p>
+
+    <p>Gracias por registrarte en nuestro sistema.</p>
+
+    <p>Por favor confirma tu correo haciendo clic en el siguiente enlace:</p>
+
+    <p>
+        <a href="{{ protocolo }}://{{ dominio }}{% url 'email_verify' uidb64=uid %}">verificar correo</a>
+    </p>
+
+    <p>Si no solicitaste esta cuenta, simplemente ignora este mensaje.</p>
+
+    <br>
+    <p>Atentamente,<br>El equipo del sistema</p>
+</body>
+</html>

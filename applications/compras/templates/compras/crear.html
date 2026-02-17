@@ -1,0 +1,530 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+/* --- ESTILOS GENERALES Y CLAVE (Definiciones de colores) --- */
+
+:root {
+  /* Colores primarios de la aplicación (Modo Claro/Oscuro) */
+  --main-blue: #5C6BC0;
+  --main-green: #198754;
+  --light-red: #d9534f;
+  --dark-red: #c9302c;
+
+  /* Variables de Modo Claro (Valores por defecto) */
+  --card-bg: white;
+  --input-bg: white;
+  --text-color-dark: #333; /* Texto oscuro en fondo claro */
+  --border-color: #ced4da;
+  --table-bg: white;
+}
+
+/* --- 2. DEFINICIONES DE COLORES DEL MODO OSCURO (.dark-mode) --- */
+
+.dark-mode {
+  --card-bg: #212529;  /* Fondo de tarjeta oscuro */
+  --input-bg: #343a40; /* Fondo de input/select (gris oscuro) */
+  --text-color-dark: #f8f9fa; /* Texto claro en fondo oscuro */
+  --border-color: #6c757d; /* Borde grisáceo */
+  --table-bg: #212529; /* Fondo de tabla */
+}
+
+/* --- 3. ESTILOS DE COMPONENTES BÁSICOS --- */
+
+/* ESTILOS DE BARRA DE TÍTULO */
+.table-header-bar {
+  background-color: var(--main-blue);
+  padding: 15px 25px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.table-header-bar h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+/* Encabezados de tarjeta */
+.card-header.bg-primary, .card-header.bg-dark {
+  background-color: var(--main-blue) !important;
+}
+
+/* Botones */
+.btn-success { background-color: var(--main-green) !important; border-color: var(--main-green) !important; transition: background-color 0.3s ease; }
+.btn-success:hover { background-color: #157347 !important; border-color: #157347 !important; }
+.btn-primary { background-color: var(--main-blue) !important; border-color: var(--main-blue) !important; transition: background-color 0.3s ease; }
+.btn-primary:hover { background-color: #49549f !important; border-color: #49549f !important; }
+.btn-lg { padding: 10px 20px; font-size: 1.1em; }
+.btn-danger { background-color: var(--light-red) !important; border-color: var(--light-red) !important; }
+.btn-danger:hover { background-color: var(--dark-red) !important; border-color: var(--dark-red) !important; }
+
+/* --- 4. ADAPTACIÓN GENERAL AL MODO OSCURO (Card, Labels) --- */
+
+.dark-mode .card {
+  background-color: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+.dark-mode .card-body {
+  color: var(--text-color-dark) !important;
+}
+.dark-mode label {
+  color: var(--text-color-dark) !important;
+}
+
+/* --- 5. CORRECCIÓN DIMENSIONAL PARA CAMPOS PRINCIPALES (Proveedor / Tipo) --- */
+
+.col-md-6 .form-control {
+  /* Limita el ancho del select/input a 350px en el formulario principal */
+  max-width: 350px !important; 
+  width: 100%; 
+}
+
+/* --- 6. CORRECCIÓN ROBUSTA PARA CAMPOS INPUT/SELECT EN AMBAS SECCIONES --- */
+
+/* Todos los inputs, number y selects toman el color en modo oscuro */
+.dark-mode input[type="text"],
+.dark-mode input[type="number"],
+.dark-mode select,
+.dark-mode textarea {
+  background-color: var(--input-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Asegura que el texto en los selects se vea claro (solución para ciertos navegadores) */
+.dark-mode select {
+  color: var(--text-color-dark) !important;
+}
+
+
+/* --- 7. CORRECCIÓN ESPECÍFICA PARA LA TABLA DE DETALLES (#detalle-table) --- */
+
+/* Asegura que los encabezados de la tabla adopten el color de borde */
+.dark-mode #detalle-table th,
+.dark-mode #detalle-table td {
+  border-color: var(--border-color) !important;
+}
+
+/* 🎯 CLAVE: Hace que todos los form-control DENTRO de la tabla tomen el color oscuro 🎯 */
+.dark-mode #detalle-table .form-control {
+  background-color: var(--input-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Asegura que el campo de categoría (solo lectura) se vea bien */
+.dark-mode .categoria-display,
+.dark-mode .precio-iva-display {
+  background-color: var(--input-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Asegura que el fondo de la fila de la tabla sea del mismo color que la card */
+.dark-mode .table-bordered tbody tr {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+}
+
+/* 🟣 Fondo oscuro para la tabla completa */
+.dark-mode #detalle-table {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+}
+
+/* 🟣 Encabezados */
+.dark-mode #detalle-table th {
+  background-color: #1d2124 !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* 🟣 Celdas */
+.dark-mode #detalle-table td {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* 🟣 Bordes de la tabla */
+.dark-mode #detalle-table,
+.dark-mode #detalle-table * {
+  border-color: var(--border-color) !important;
+}
+
+/* 🟣 Inputs y selects dentro de la tabla */
+.dark-mode #detalle-table .form-control,
+.dark-mode #detalle-table select,
+.dark-mode #detalle-table input {
+  background-color: var(--input-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+#configuracion-producto-section .form-control {
+    max-width: 350px;
+}
+
+.dark-mode #configuracion-producto-section {
+    background-color: var(--card-bg);
+}
+
+.dark-mode #configuracion-producto-section .form-control {
+    background-color: var(--input-bg);
+    color: var(--text-color-dark);
+    border-color: var(--border-color);
+}
+
+</style>
+
+{% endblock extra_styles %}
+
+
+{% block content %}
+
+<div class="container-fluid mt-4"> 
+
+ <div class="table-header-bar">
+ <h2>Registrar nueva compra</h2>
+ </div>
+ 
+<form method="POST">
+ {% csrf_token %}
+
+ <div class="card mb-4">
+ <div class="card-header bg-primary text-white">
+  Datos de la compra
+ </div>
+ <div class="card-body">
+    <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="id_proveedor" class="form-label">Proveedor:</label>
+            {{ form.proveedor }}
+            {% if form.proveedor.errors %}
+              <div class="text-danger">{{ form.proveedor.errors }}</div>
+            {% endif %}
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <label for="id_tipo" class="form-label">Tipo:</label>
+            {{ form.tipo }}
+            {% if form.tipo.errors %}
+              <div class="text-danger">{{ form.tipo.errors }}</div>
+            {% endif %}
+          </div>
+        </div>
+ </div>
+ </div>
+
+  <div id="productos-comprados-section" class="card mb-3" style="display: none;">
+ <div class="card-header bg-dark text-white">
+  <span>Productos comprados</span>
+  </div>
+
+ <div class="card-body">
+    <div class="d-flex justify-content-end mb-3">
+  <button type="button" id="add-item" class="btn btn-sm btn-success">
+   <i class="fas fa-plus"></i> Agregar producto
+  </button>
+    </div>
+
+  {{ formset.management_form }}
+
+  <table class="table table-bordered" id="detalle-table">
+  <thead>
+   <tr>
+   <th>Producto</th>
+   <th>Categoría</th> 
+   <th>Cantidad</th>
+   <th>Precio Compra (SIN IVA)</th>    <th>Precio con IVA (19%)</th>    <th>Eliminar</th>
+   </tr>
+  </thead>
+
+  <tbody>
+   {% for f in formset %}
+   <tr class="item-row">
+    <td>{{ f.producto }}</td>
+    <td>
+          {{ f.categoria.as_hidden }} 
+          <input type="text" class="form-control categoria-display" 
+             value="{% if f.instance.producto %}{{ f.instance.producto.categoria }}{% endif %}" 
+             readonly>
+        </td> 
+    <td>{{ f.cantidad }}</td>
+    <td>{{ f.precio }}</td> 
+        <td>
+      <input type="text" class="form-control precio-iva-display" value="" readonly>
+    </td> 
+    <td>
+    {% if f.instance.pk %}
+     {{ f.DELETE }}
+    {% else %}
+     <button type="button" class="btn btn-danger btn-sm remove-item">X</button>
+    {% endif %}
+    </td>
+   </tr>
+   {% endfor %} 
+  </tbody>
+  </table>
+
+ </div>
+ </div>
+
+<div id="configuracion-producto-section" class="card mb-4" style="display:none;">
+  <div class="card-header bg-dark text-white">
+    Configuración del producto seleccionado
+  </div>
+
+  <div class="card-body">
+    <div class="row">
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Precio de venta</label>
+        {{ formset.forms.0.precio_venta }}
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">¿Tiene caducidad?</label>
+        <select class="form-control tiene-caducidad" id="id_tiene_caducidad" name="id_tiene_caducidad">
+          <option value="">Seleccionar</option>
+          <option value="True">Sí</option>
+          <option value="False">No</option>
+        </select>
+      </div>
+
+      <div class="col-md-4 mb-3" id="fecha-caducidad-container" style="display:none;">
+        <label class="form-label">Fecha de caducidad</label>
+        <input type="date" class="form-control fecha-caducidad-input" id="id_fecha_caducidad" name="id_fecha_caducidad">
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+  <div id="activos-negocio-section" class="card mb-3" style="display: none;">
+  <div class="card-body">
+    <p>Aquí irían los campos para registrar activos, como:</p>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="id_activo_nombre" class="form-label">Nombre del Activo:</label>
+        <input type="text" id="id_activo_nombre" name="nombre_activo" class="form-control">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="id_activo_descripcion" class="form-label">Descripción:</label>
+        <textarea id="id_activo_descripcion" name="descripcion" class="form-control"></textarea>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="id_activo_valor" class="form-label">Valor:</label>
+        <input type="number" id="id_activo_valor" name="valor" class="form-control"> 
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="id_activo_fecha_adquisicion" class="form-label">Fecha de Adquisición:</label>
+        <input type="date" id="id_activo_fecha_adquisicion" name="fecha_adquisicion" class="form-control">
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div class="d-flex gap-3 mb-4">
+   <a href="{% url 'compras:lista' %}" class="btn btn-primary btn-lg">
+    <i class="fas fa-arrow-left"></i> Volver
+   </a>
+   
+    <button class="btn btn-success btn-lg" type="submit">
+    <i class="fas fa-save"></i> Guardar compra
+   </button>
+  </div>
+</form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    /* =====================================================
+       CONSTANTES
+    ===================================================== */
+    const IVA_RATE = 0.19;
+
+    const addBtn = document.getElementById("add-item");
+    const tableBody = document.querySelector("#detalle-table tbody");
+    const totalForms = document.getElementById("id_detalles-TOTAL_FORMS");
+
+    const productosSection = document.getElementById('productos-comprados-section');
+    const activosSection = document.getElementById('activos-negocio-section');
+    const tipoCompraSelect = document.getElementById('id_tipo');
+
+    const configSection = document.getElementById('configuracion-producto-section');
+    const fechaCaducidadContainer = document.getElementById('fecha-caducidad-container');
+
+    /* =====================================================
+       IVA
+    ===================================================== */
+    function calcularIVA(precioInput) {
+        const precioSinIVA = parseFloat(precioInput.value) || 0;
+        const row = precioInput.closest('.item-row');
+        const precioIVAInput = row.querySelector('.precio-iva-display');
+
+        if (precioIVAInput) {
+            precioIVAInput.value = (precioSinIVA * (1 + IVA_RATE)).toFixed(2);
+        }
+    }
+
+    function enlazarIVA(row) {
+        const precioInput = row.querySelector('input[name*="-precio"]');
+        if (precioInput) {
+            precioInput.addEventListener('input', e => calcularIVA(e.target));
+            if (precioInput.value) calcularIVA(precioInput);
+        }
+    }
+
+    document.querySelectorAll('.item-row').forEach(enlazarIVA);
+
+    /* =====================================================
+       MOSTRAR / OCULTAR SECCIONES SEGÚN TIPO DE COMPRA
+    ===================================================== */
+    function toggleSections() {
+        if (!tipoCompraSelect) return;
+
+        const value = tipoCompraSelect.value.toUpperCase();
+
+        if (value.includes('PRODUCTOS')) {
+            productosSection.style.display = 'block';
+            activosSection.style.display = 'none';
+        } else if (value.includes('ACTIVOS')) {
+            productosSection.style.display = 'none';
+            activosSection.style.display = 'block';
+        } else {
+            productosSection.style.display = 'none';
+            activosSection.style.display = 'none';
+        }
+    }
+
+    tipoCompraSelect?.addEventListener('change', toggleSections);
+    toggleSections();
+
+    /* =====================================================
+       OBTENER CATEGORÍA POR AJAX
+    ===================================================== */
+    function updateProductDetails(select) {
+        const row = select.closest('.item-row');
+        const categoriaDisplay = row.querySelector('.categoria-display');
+        const categoriaHidden = row.querySelector('input[type="hidden"][name*="-categoria"]');
+
+        if (!select.value) {
+            categoriaDisplay.value = '';
+            categoriaHidden.value = '';
+            configSection.style.display = 'none';
+            return;
+        }
+
+        fetch(`{% url 'compras:obtener_datos_producto' %}?producto_id=${select.value}`)
+            .then(r => r.json())
+            .then(data => {
+                categoriaDisplay.value = data.categoria_nombre || '';
+                categoriaHidden.value = data.categoria_nombre || '';
+                configSection.style.display = 'block';
+            })
+            .catch(() => categoriaDisplay.value = 'Error');
+    }
+
+    /* =====================================================
+       LISTENERS DE TABLA (PRODUCTO + CADUCIDAD)
+    ===================================================== */
+    tableBody.addEventListener('change', e => {
+
+        // Cambio de producto
+        if (e.target.name?.includes('-producto')) {
+            updateProductDetails(e.target);
+        }
+
+        // Cambio de caducidad (select Sí / No)
+        if (e.target.classList.contains('tiene-caducidad')) {
+            const fechaInput = fechaCaducidadContainer.querySelector('input');
+
+            if (e.target.value === 'True') {
+                fechaCaducidadContainer.style.display = 'block';
+            } else {
+                fechaCaducidadContainer.style.display = 'none';
+                fechaInput.value = '';
+            }
+        }
+    });
+
+    /* =====================================================
+       LISTENER PARA EL SELECT DE CADUCIDAD EN CONFIGURACIÓN
+    ===================================================== */
+    const tienesCaducidadSelect = document.getElementById('id_tiene_caducidad');
+    if (tienesCaducidadSelect) {
+        tienesCaducidadSelect.addEventListener('change', e => {
+            const fechaInput = document.getElementById('id_fecha_caducidad');
+            if (e.target.value === 'True') {
+                fechaCaducidadContainer.style.display = 'block';
+                fechaInput.focus();
+            } else {
+                fechaCaducidadContainer.style.display = 'none';
+                fechaInput.value = '';
+            }
+        });
+    }
+
+    /* =====================================================
+       AGREGAR FILA (FORMSET)
+    ===================================================== */
+    addBtn.addEventListener("click", () => {
+        const index = parseInt(totalForms.value);
+        const baseRow = document.querySelector(".item-row");
+
+        if (!baseRow) return alert("No hay fila base");
+
+        const newRow = baseRow.cloneNode(true);
+
+        newRow.querySelectorAll("input, select").forEach(input => {
+            if (input.name) input.name = input.name.replace(/-\d+-/, `-${index}-`);
+            if (input.id) input.id = input.id.replace(/_\d+_/, `_${index}_`);
+
+            if (
+                input.classList.contains('categoria-display') ||
+                input.classList.contains('precio-iva-display') ||
+                input.name?.includes('-precio')
+            ) {
+                input.value = '';
+            } else if (input.name?.includes('-cantidad')) {
+                input.value = 1;
+            } else if (input.tagName === 'SELECT') {
+                input.selectedIndex = 0;
+            } else {
+                input.value = '';
+            }
+        });
+
+        newRow.querySelector("td:last-child").innerHTML =
+            '<button type="button" class="btn btn-danger btn-sm remove-item">X</button>';
+
+        tableBody.appendChild(newRow);
+        enlazarIVA(newRow);
+        totalForms.value = index + 1;
+    });
+
+    /* =====================================================
+       ELIMINAR FILA
+    ===================================================== */
+    tableBody.addEventListener("click", e => {
+        if (e.target.classList.contains("remove-item")) {
+            e.target.closest("tr").remove();
+        }
+    });
+
+});
+</script>
+
+
+
+{% endblock %}

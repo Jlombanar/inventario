@@ -1,0 +1,893 @@
+{% extends "base.html" %}
+{% load formato_filters %}
+{% block title %}Lista de Ventas{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* --- ADAPTACIÓN DEL MODAL DE DETALLE AL MODO OSCURO --- */
+
+/* 1. Fondo semi-transparente del overlay */
+.dark-mode .modal-overlay {
+    background: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* 2. Contenido del modal (la tarjeta central) */
+.dark-mode .modal-content.modal-detalle {
+    background: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* 3. Header del modal */
+.dark-mode .modal-header-custom {
+    background-color: #5C6BC0 !important;
+}
+
+/* 4. Cards de información */
+.dark-mode .info-card {
+    background: var(--secondary-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .info-card .label {
+    color: #a0a0a0 !important;
+}
+
+.dark-mode .info-card .value {
+    color: var(--text-color-dark) !important;
+}
+
+/* 5. Card del total */
+.dark-mode .total-card {
+    background: #1e5f3c !important;
+    border-color: #2d7a50 !important;
+}
+
+/* 6. Tabla dentro del modal */
+.dark-mode #modalTablaItems {
+    background-color: var(--card-bg) !important;
+}
+
+.dark-mode #modalTablaItems thead {
+    background-color: #5C6BC0 !important;
+}
+
+.dark-mode #modalTablaItems th {
+    color: white !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dark-mode #modalTablaItems td {
+    color: var(--text-color-dark) !important;
+    border: 1px solid var(--border-color) !important;
+    background-color: var(--card-bg) !important;
+}
+
+.dark-mode #modalTablaItems tbody tr:hover {
+    background-color: var(--secondary-color) !important;
+}
+
+/* 7. Botón de Cerrar */
+.dark-mode .modal-btn.cancel {
+    background-color: #5a6268 !important;
+    color: white !important;
+}
+
+.dark-mode .modal-btn.cancel:hover {
+    background-color: #494f54 !important;
+}
+
+.dark-mode .modal-btn.primary {
+    background-color: #5C6BC0 !important;
+}
+
+.dark-mode .modal-btn.primary:hover {
+    background-color: #4a59a0 !important;
+}
+
+/* --- ADAPTACIÓN DE LA TABLA PRINCIPAL AL MODO OSCURO --- */
+
+.dark-mode .custom-table {
+    background: var(--card-bg) !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3) !important;
+    color: var(--text-color-dark) !important;
+}
+
+.dark-mode .custom-table thead {
+    background-color: #5C6BC0 !important;
+    color: white !important;
+}
+
+.dark-mode .custom-table th, 
+.dark-mode .custom-table td {
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-color-dark) !important;
+}
+
+.dark-mode .custom-table tbody tr:hover {
+    background-color: var(--secondary-color) !important;
+}
+
+.dark-mode .text-success {
+    color: #4CAF50 !important;
+}
+
+/* --- ADAPTACIÓN DE LA PAGINACIÓN AL MODO OSCURO --- */
+.dark-mode .pagination .page-link {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: white !important;
+}
+
+.dark-mode .pagination .page-link:hover {
+  background-color: var(--secondary-color) !important;
+}
+
+/* 🎯 CAMBIOS PARA AGRANDAR Y SEPARAR LOS BOTONES 🎯 */
+.pagination .page-link {
+  padding: 10px 18px !important;
+  font-size: 1.1em !important;
+  border-radius: 5px !important;
+}
+
+.pagination .page-item {
+  margin-right: 5px;
+}
+
+/* --- Estilos para el Contenedor de Paginación --- */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 25px;
+  margin-bottom: 25px;
+}
+
+/* --- Estilos para la Paginación --- */
+.pagination {
+  display: flex;
+  padding-left: 0;
+  list-style: none;
+}
+
+.page-item {
+  margin: 0;
+}
+
+.page-link {
+  display: block;
+  padding: 10px 18px;
+  font-size: 1.1em;
+  text-decoration: none;
+  font-weight: 500;
+  background-color: var(--card-bg, #333);
+  color: var(--text-color-dark, #ccc);
+  border: 1px solid var(--border-color, #444);
+  border-radius: 0;
+  transition: all 0.2s;
+}
+
+/* Redondeo de bordes específicos */
+.page-item:first-child .page-link {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.page-item:last-child .page-link {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+/* Asegura que los bordes laterales estén unidos */
+.page-item:not(:first-child) .page-link {
+  margin-left: -1px;
+}
+
+/* Estilo de botón ACTIVO */
+.page-item.active .page-link {
+  background-color: #5C6BC0;
+  border-color: #5C6BC0;
+  color: white;
+  z-index: 1;
+}
+
+/* Estilo al pasar el ratón */
+.page-link:hover {
+  background-color: #4C59A7;
+  color: white;
+  border-color: #4C59A7;
+}
+
+/* --- Adaptación al modo oscuro (asegura consistencia) --- */
+.dark-mode .page-link {
+  background-color: var(--card-bg) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--border-color) !important;
+}
+
+.dark-mode .page-link:hover {
+  background-color: var(--secondary-color, #444) !important;
+  color: var(--text-color-dark) !important;
+  border-color: var(--secondary-color, #444) !important;
+}
+
+.dark-mode .page-item.active .page-link {
+  background-color: #5C6BC0 !important;
+  border-color: #5C6BC0 !important;
+  color: white !important;
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+
+<section class="reports-section">
+    <h1><i class="fas fa-list"></i> Lista de Ventas</h1>
+
+    <div class="report-card">
+        <div class="d-flex justify-content-start boton-container">
+            <a href="{% url 'ventas:nueva_venta' %}" class="btn-agregar">
+                <i class="fas fa-plus"></i> Nueva Venta
+            </a>
+        </div>
+
+        {% if ventas %}
+        <div class="table-responsive">
+            <table class="custom-table" id="color-azul">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Forma de Pago</th>
+                        <th>Total</th>
+                        <th>Vendedor</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venta in ventas %}
+                    <tr>
+                        <td>{{ ventas.start_index|add:forloop.counter0 }}</td>
+                        <td>{{ venta.cliente }}</td>
+                        <td>{{ venta.get_forma_pago_display }}</td>
+                        <td class="fw-bold text-success">{{ venta.total_venta|simbolo_moneda:"$" }}</td>
+                        <td>
+                            {% if venta.usuario.rol == 'admin' %}
+                                {{ venta.usuario.username }} (Admin)
+                            {% else %}
+                                {{ venta.usuario.username }}
+                            {% endif %}
+                        </td>
+                        <td class="acciones">
+                            <a href="#" 
+                               class="btn-detalle"
+                               data-venta-id="{{ venta.id }}" 
+                               onclick="verDetalle(this.getAttribute('data-venta-id')); return false;">
+                                <i class="fas fa-eye"></i> Detalles
+                            </a>
+                            <a href="{% url 'ventas:eliminar_venta' venta.id %}" class="btn-eliminar">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if ventas.has_other_pages %}
+        <nav aria-label="Paginación de Ventas" class="pagination-container">
+            <ul class="pagination">
+                {% if ventas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ ventas.previous_page_number }}">Anterior</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Anterior</span>
+                    </li>
+                {% endif %}
+
+                {% for i in ventas.paginator.page_range %}
+                    {% if ventas.number == i %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                    {% elif i > ventas.number|add:'-3' and i < ventas.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if ventas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ ventas.next_page_number }}">Siguiente</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Siguiente</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="alert alert-info text-center mt-4">
+            <i class="fas fa-info-circle"></i> No hay ventas registradas aún.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{# MODAL REDISEÑADO #}
+<div class="modal-overlay" id="detalleModal">
+    <div class="modal-content modal-detalle">
+        
+        <!-- HEADER CON BOTÓN CERRAR -->
+        <div class="modal-header-custom">
+            <h3><i class="fas fa-file-invoice"></i> Detalle de la Venta</h3>
+            <button class="close-btn" onclick="closeDetalleModal()">✕</button>
+        </div>
+
+        <!-- GRID DE INFORMACIÓN -->
+        <div class="info-grid">
+            <!-- Columna Izquierda -->
+            <div class="info-column">
+                <div class="info-card">
+                    <div class="label"><i class="fas fa-hashtag"></i> ID DE VENTA</div>
+                    <div class="value" id="modalVentaId">—</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="label"><i class="fas fa-calendar"></i> FECHA</div>
+                    <div class="value" id="modalFecha">—</div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha -->
+            <div class="info-column">
+                <div class="info-card">
+                    <div class="label"><i class="fas fa-user"></i> CLIENTE</div>
+                    <div class="value" id="modalCliente">—</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="label"><i class="fas fa-credit-card"></i> FORMA DE PAGO</div>
+                    <div class="value" id="modalPago">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFORMACIÓN ADICIONAL DE TRANSFERENCIA -->
+        <div id="modalTransferenciaInfo" style="display:none;">
+            <div class="info-grid" style="margin-top: 15px;">
+                <div class="info-column">
+                    <div class="info-card">
+                        <div class="label"><i class="fas fa-university"></i> BANCO / PLATAFORMA</div>
+                        <div class="value" id="modalBanco">—</div>
+                    </div>
+                </div>
+                <div class="info-column">
+                    <div class="info-card">
+                        <div class="label"><i class="fas fa-receipt"></i> REFERENCIA</div>
+                        <div class="value" id="modalReferencia">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD DEL TOTAL -->
+        <div class="total-card">
+            <div class="label"><i class="fas fa-dollar-sign"></i> TOTAL</div>
+            <div class="value" id="modalTotal">$ 0</div>
+        </div>
+
+        <!-- TABLA DE PRODUCTOS -->
+        <div class="products-section">
+            <h4><i class="fas fa-box"></i> Productos Vendidos</h4>
+            
+            <table class="custom-table" id="modalTablaItems">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-tag"></i> PRODUCTO</th>
+                        <th><i class="fas fa-sort-numeric-up"></i> CANTIDAD</th>
+                        <th><i class="fas fa-money-bill-wave"></i> PRECIO UNITARIO</th>
+                        <th><i class="fas fa-calculator"></i> SUBTOTAL</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="closeDetalleModal()">
+                <i class="fas fa-times"></i> Cerrar
+            </button>
+            <a id="btn-imprimir" target="_blank" class="modal-btn primary">
+                <i class="fas fa-print"></i> Imprimir
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* --- ESTILOS DEL MODAL REDISEÑADO --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .modal-overlay.active {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .modal-content.modal-detalle {
+        background: #2d3436;
+        padding: 0;
+        border-radius: 12px;
+        max-width: 900px;
+        width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+    }
+
+    /* HEADER */
+    .modal-header-custom {
+        background: linear-gradient(135deg, #5C6BC0 0%, #4a59a0 100%);
+        padding: 20px 30px;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header-custom h3 {
+        color: white;
+        margin: 0;
+        font-size: 1.4em;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .close-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        font-size: 1.5em;
+        cursor: pointer;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* GRID DE INFORMACIÓN */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        padding: 25px 30px 15px;
+    }
+
+    .info-column {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .info-card {
+        background: #3a4049;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #5C6BC0;
+    }
+
+    .info-card .label {
+        font-size: 0.75em;
+        color: #a0a0a0;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-card .value {
+        font-size: 1.1em;
+        color: #ffffff;
+        font-weight: 500;
+    }
+
+    /* CARD DEL TOTAL */
+    .total-card {
+        background: linear-gradient(135deg, #28a745 0%, #20873a 100%);
+        padding: 20px 30px;
+        margin: 15px 30px;
+        border-radius: 8px;
+        border: 2px solid #34c759;
+        text-align: center;
+    }
+
+    .total-card .label {
+        font-size: 0.85em;
+        color: rgba(255, 255, 255, 0.9);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .total-card .value {
+        font-size: 2em;
+        color: white;
+        font-weight: 700;
+    }
+
+    /* SECCIÓN DE PRODUCTOS */
+    .products-section {
+        padding: 15px 30px 25px;
+    }
+
+    .products-section h4 {
+        color: #5C6BC0;
+        font-size: 1.1em;
+        font-weight: 600;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* TABLA DE PRODUCTOS */
+    #modalTablaItems {
+        width: 100%;
+        border-collapse: collapse;
+        background: #3a4049;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #modalTablaItems thead {
+        background: linear-gradient(135deg, #5C6BC0 0%, #4a59a0 100%);
+    }
+
+    #modalTablaItems th {
+        color: white;
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        border: none;
+    }
+
+    #modalTablaItems td {
+        padding: 12px 15px;
+        color: #ffffff;
+        border-bottom: 1px solid #4a5259;
+        background: #3a4049;
+    }
+
+    #modalTablaItems tbody tr:hover {
+        background: #434b54;
+    }
+
+    #modalTablaItems tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Alineación de columnas numéricas */
+    #modalTablaItems th:nth-child(2),
+    #modalTablaItems td:nth-child(2),
+    #modalTablaItems th:nth-child(3),
+    #modalTablaItems td:nth-child(3),
+    #modalTablaItems th:nth-child(4),
+    #modalTablaItems td:nth-child(4) {
+        text-align: center;
+    }
+
+    /* BOTONES */
+    .modal-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        padding: 0 30px 30px;
+    }
+
+    .modal-btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1em;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .modal-btn.cancel {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .modal-btn.cancel:hover {
+        background-color: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    .modal-btn.primary {
+        background-color: #5C6BC0;
+        color: white;
+    }
+
+    .modal-btn.primary:hover {
+        background-color: #4a59a0;
+        transform: translateY(-2px);
+    }
+
+    /* --- ESTILOS TABLA PRINCIPAL --- */
+    .btn-detalle {
+        background-color: #5C6BC0;
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 5px;
+        color: white;
+        font-size: 0.9em;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-detalle:hover {
+        background-color: #4a59a0;
+    }
+
+    .btn-agregar {
+        background-color: #198754;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-agregar:hover {
+        background-color: #157347;
+        color: white;
+    }
+
+    .boton-container {
+        margin-bottom: 30px;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .custom-table thead {
+        background-color: #5C6BC0;
+        color: white;
+        text-transform: uppercase;
+        font-size: 0.9em;
+    }
+
+    .custom-table th, 
+    .custom-table td {
+        padding: 14px 16px;
+        text-align: center;
+        vertical-align: middle;
+        border-bottom: 1px solid #eee;
+    }
+
+    .custom-table tbody tr:hover {
+        background-color: #f5f6fa;
+    }
+
+    .acciones {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-editar, .btn-eliminar {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 5px;
+        color: white;
+        font-size: 0.9em;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-editar {
+        background-color: #f0ad4e;
+    }
+
+    .btn-editar:hover {
+        background-color: #ec971f;
+    }
+
+    .btn-eliminar {
+        background-color: #d9534f;
+    }
+
+    .btn-eliminar:hover {
+        background-color: #c9302c;
+    }
+
+    h1 {
+        background-color: #5C6BC0;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 1.3em;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+        text-transform: uppercase;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-content.modal-detalle {
+            width: 98%;
+        }
+
+        .modal-buttons {
+            flex-direction: column;
+        }
+
+        .modal-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+  const detalleModal = document.getElementById('detalleModal');
+  const modalTablaBody = document.querySelector('#modalTablaItems tbody');
+  const totalVentaElement = document.getElementById('modalTotal');
+  const transferenciaInfo = document.getElementById('modalTransferenciaInfo');
+  const modalBanco = document.getElementById('modalBanco');
+  const modalReferencia = document.getElementById('modalReferencia');
+
+  function formatoCOP(numero) {
+    if (numero === null || isNaN(numero)) return '';
+    return parseFloat(numero)
+      .toFixed(0)
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function openDetalleModal() {
+    detalleModal.classList.add('active');
+    document.body.style.overflow = 'hidden'; // Previene scroll del body
+  }
+
+  function closeDetalleModal() {
+    detalleModal.classList.remove('active');
+    document.body.style.overflow = ''; // Restaura scroll
+  }
+
+  async function verDetalle(ventaId) {
+    const url = `/ventas/api/datos-json/${ventaId}/`;
+
+    try {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error('Error al cargar los detalles. Estado: ' + response.status);
+      }
+
+      const data = await response.json();
+
+      /* LIMPIEZA INICIAL */
+      modalTablaBody.innerHTML = '';
+      transferenciaInfo.style.display = 'none';
+      modalBanco.textContent = '';
+      modalReferencia.textContent = '';
+
+      /* PRODUCTOS - SIMPLIFICADO (4 columnas) */
+      data.items.forEach(item => {
+        const row = modalTablaBody.insertRow();
+        row.insertCell(0).textContent = item.producto;
+        row.insertCell(1).textContent = item.cantidad;
+        row.insertCell(2).textContent = `$ ${formatoCOP(item.precio_unitario_final)}`;
+        row.insertCell(3).textContent = `$ ${formatoCOP(item.subtotal)}`;
+      });
+
+      /* DATOS GENERALES */
+      document.getElementById('modalVentaId').textContent = ventaId;
+      document.getElementById('modalCliente').textContent = data.cliente;
+      document.getElementById('modalFecha').textContent = data.fecha;
+      document.getElementById('modalPago').textContent = data.forma_pago;
+
+      /* TRANSFERENCIA (CONDICIONAL) */
+      if (data.forma_pago === 'Transferencia') {
+        transferenciaInfo.style.display = 'block';
+        modalBanco.textContent = data.banco || '—';
+        modalReferencia.textContent = data.referencia || '—';
+      }
+
+      /* TOTAL */
+      totalVentaElement.textContent = `$ ${formatoCOP(data.total)}`;
+
+      /* CONFIGURAR BOTÓN IMPRIMIR */
+      abrirModalVenta(ventaId);
+
+      openDetalleModal();
+
+    } catch (error) {
+      console.error('Error en verDetalle:', error);
+      alert('Hubo un error al cargar los detalles. Intente de nuevo.');
+    }
+  }
+
+  function abrirModalVenta(ventaId) {
+    const btn = document.getElementById('btn-imprimir');
+    btn.href = `/ventas/factura/${ventaId}/`;
+  }
+
+  // Cerrar modal al hacer clic fuera
+  detalleModal.addEventListener('click', function(e) {
+    if (e.target === detalleModal) {
+      closeDetalleModal();
+    }
+  });
+</script>
+
+{% endblock %}

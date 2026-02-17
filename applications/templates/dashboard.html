@@ -1,0 +1,757 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+/* === ADAPTACIÓN AL MODO OSCURO: DASHBOARD === */
+
+/* 1. Estilos Base para Modo Claro (Texto Negro) */
+.card, .card h5, .list-group-item {
+    color: #000000; /* Negro en modo claro */
+}
+
+/* 2. Contenedores de tarjetas en Modo Oscuro */
+.dark-mode .card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+    color: #ffffff !important; /* Texto general blanco */
+}
+
+/* 3. Títulos y Listas en Modo Oscuro (Asistente, Predicciones, Alertas) */
+.dark-mode .card h5,
+.dark-mode .list-group-item {
+    background-color: transparent !important;
+    color: #ffffff !important; /* Forzar texto blanco */
+    border-color: var(--border-color) !important;
+}
+
+
+.dark-mode h5.text-danger {
+    color: #ff6b6b !important; /* Título rojo claro para que resalte */
+}
+/* Forzar que el texto dentro de la lista de alertas sea BLANCO */
+.dark-mode .list-group-item.text-danger {
+    color: #ffffff !important;
+}
+
+/* 5. Otros textos (Bienvenida y Tablas) */
+.dark-mode h3 {
+    color: var(--text-color-dark) !important;
+}
+
+.dark-mode .table {
+    color: #ffffff;
+    --bs-table-bg: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* Selector de Periodo */
+.dark-mode #periodo-select {
+    background-color: var(--card-bg) !important;
+    color: #ffffff !important;
+    border-color: var(--border-color) !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+/* Texto muted (sin datos) */
+.dark-mode .text-muted, 
+.dark-mode .list-group-item.text-muted {
+    color: var(--text-color-light) !important; /* Gris claro */
+}
+/* === TABLA DE PRODUCTOS MÁS VENDIDOS === */
+
+/* 1. Modo Claro (Por defecto) */
+.most-sold .table, 
+.most-sold th, 
+.most-sold td {
+    color: #000000 !important; /* Texto negro */
+    background-color: transparent;
+}
+
+/* 2. Modo Oscuro */
+.dark-mode .most-sold {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .most-sold .table,
+.dark-mode .most-sold th,
+.dark-mode .most-sold td {
+    color: #ffffff !important; /* Texto blanco total */
+    border-color: var(--border-color) !important;
+}
+
+/* Ajuste para el efecto hover en las filas en modo oscuro */
+.dark-mode .most-sold .table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+}
+/* Esto aplica a AMBOS selectores en modo oscuro */
+.dark-mode #periodo-select, 
+.dark-mode #mes-select {
+    background-color: var(--card-bg) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--border-color) !important;
+    /* Flecha blanca para modo oscuro */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+/* Estilo para las opciones dentro del desplegable en modo oscuro */
+.dark-mode #mes-select option {
+    background-color: #2a2a2a;
+    color: #ffffff;
+}
+
+/* Modo Claro: Bootstrap se encarga solo, pero aseguramos texto negro */
+#mes-select {
+    color: #000000;
+}
+
+/* === ESTILOS PARA GRÁFICAS DE BARRAS === */
+.graficas-barras {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Modo oscuro para el borde divisor */
+.dark-mode .graficas-barras > div {
+  border-bottom-color: var(--border-color) !important;
+}
+
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+ <h3>Bienvenido, {{ user.username }}</h3>
+ <span class="text-muted">Panel de Control</span>
+</div>
+
+<form method="get" class="d-flex gap-2 mb-3">
+  <select id="periodo-select" name="periodo" class="form-select form-select-sm">
+    <option value="7d" {% if periodo == "7d" %}selected{% endif %}>Hoy</option>
+    <option value="30d" {% if periodo == "30d" %}selected{% endif %}>Mes pasado</option>
+    <option value="mes" {% if periodo == "mes" %}selected{% endif %}>Este mes</option>
+    <option value="anio" {% if periodo == "anio" %}selected{% endif %}>Este año</option>
+  </select>
+
+  <!-- Selector que aparece sólo cuando se elige "Mes pasado" -->
+  <select id="mes-select" name="mes" class="form-select form-select-sm d-none" style="max-width:220px;"></select>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const periodoSelect = document.getElementById('periodo-select');
+  const mesSelect = document.getElementById('mes-select');
+  const initialPeriodo = "{{ periodo|escapejs }}";
+  const initialMes = "{{ request.GET.mes|default:''|escapejs }}";
+
+  function formatLabel(d) {
+    return d.toLocaleString('es-ES', { month: 'long', year: 'numeric' });
+  }
+
+  function populateMonths() {
+    mesSelect.innerHTML = '';
+    const now = new Date();
+    // Generar los 12 meses anteriores (1..12 meses atrás)
+    for (let i = 1; i <= 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const value = d.toISOString().slice(0,7); // YYYY-MM
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = formatLabel(d);
+      if (initialMes && initialMes === value) option.selected = true;
+      mesSelect.appendChild(option);
+    }
+
+    // Si no venía un mes seleccionado, elegir por defecto el mes anterior inmediato
+    if (!initialMes && mesSelect.options.length) {
+      mesSelect.options[0].selected = true;
+    }
+  }
+
+  // Mostrar u ocultar selector según selección
+  periodoSelect.addEventListener('change', function() {
+    if (this.value === '30d') {
+      populateMonths();
+      mesSelect.classList.remove('d-none');
+      // no submit automático: permitir elegir mes
+    } else {
+      if (!mesSelect.classList.contains('d-none')) {
+        mesSelect.classList.add('d-none');
+      }
+      this.form.submit();
+    }
+  });
+
+  // Al cambiar el mes, enviar el formulario
+  mesSelect.addEventListener('change', function() {
+    this.form.submit();
+  });
+
+  // Estado inicial al cargar la página
+  if (initialPeriodo === '30d') {
+    populateMonths();
+    mesSelect.classList.remove('d-none');
+  }
+
+});
+</script>
+
+<small class="text-muted">Mostrando datos de: {{ etiqueta_periodo }}</small>
+
+
+<div class="row g-4">
+ 
+  <div class="col-12 col-lg-4">
+  
+    <!-- Tarjeta de Ganancias Totales -->
+    <div class="card p-3 shadow-sm">
+      <small class="text-muted">Ventas Totales</small>
+      <h4 class="text-success mt-2 fw-bold">$ {{ total_ventas }}</h4>
+      {% if ganancias == "0,00" %}
+        <small class="text-muted">
+          No hay ventas registradas en {{ etiqueta_periodo }}
+        </small>
+      {% endif %}
+    </div>
+
+    <!-- Tarjeta de Ganancias Netas -->
+    <div class="card p-3 shadow-sm mt-3">
+      <small class="text-muted">Ganancias Netas</small>
+      <h4 class="text-primary mt-2 fw-bold">$ {{ ganancias_netas }}</h4>
+      <small class="text-muted">Después de gastos operacionales</small>
+    </div>
+  
+    <!-- Tabla de productos más vendidos -->
+    <div class="card p-3 shadow-sm mt-4 most-sold">    
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Unidades Vendidas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for producto in productos_top %}
+          <tr>
+            <th scope="row">{{ forloop.counter }}</th>
+            <td>{{ producto.producto__nombre }}</td>
+            <td><span class="badge text-bg-success">{{ producto.cantidad_total }}</span></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted">No hay ventas registradas en los últimos 30 días.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+</div>
+
+<div class="col-12 col-lg-8">
+  <!-- Gráfica de Ventas por Día -->
+  <div class="card p-3 shadow-sm">
+    <canvas id="pedidosChart" height="150" style="max-height:250px;"></canvas>
+  </div>
+
+  <!-- 🔥 NUEVAS GRÁFICAS DE BARRAS (DEBAJO DE VENTAS) -->
+  <div class="row g-3 mt-3">
+    
+    <!-- Comparación Mensual -->
+    <div class="col-12 col-md-6">
+      <div class="card p-3 shadow-sm" style="height: 280px;">
+        <h6 class="mb-3 text-muted" style="font-size: 0.9rem; font-weight: 600;"> Comparación Mensual</h6>
+        <div style="height: calc(100% - 35px); position: relative;">
+          <canvas id="chartComparacionMensual"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ventas vs Egresos -->
+    <div class="col-12 col-md-6">
+      <div class="card p-3 shadow-sm" style="height: 280px;">
+        <h6 class="mb-3 text-muted" style="font-size: 0.9rem; font-weight: 600;"> Ventas vs Egresos</h6>
+        <div style="height: calc(100% - 35px); position: relative;">
+          <canvas id="chartVentasVsEgresos"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- === GRÁFICAS DE TORTA === -->
+<div class="row g-4 mt-4">
+
+  <!-- 🧁 Ventas por categoría -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100 chart-card">
+      <h6 class="mb-3 text-muted text-center">Ventas por categoría</h6>
+      <canvas id="pieCategoria" height="120" style="max-height:120px;"></canvas>
+    </div>
+  </div>
+
+  <!-- 🧁 Ingresos por producto -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100 chart-card">
+      <h6 class="mb-3 text-muted text-center">Ingresos por producto</h6>
+      <canvas id="pieProducto" height="120" style="max-height:120px;"></canvas>
+    </div>
+  </div>
+
+  <!-- 🧁 Productos con caducidad -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100 chart-card">
+      <h6 class="mb-3 text-muted text-center">Productos con caducidad</h6>
+      <canvas id="pieCaducidad" height="120" style="max-height:120px;"></canvas>
+    </div>
+  </div>
+
+</div>
+<!-- === SECCIÓN DE INTELIGENCIA ARTIFICIAL === -->
+
+<!-- Botón Analizar con IA (separado, a la izquierda) -->
+<div class="row g-4 mt-4">
+  <div class="col-12 col-lg-4">
+    <button id="btn-ia" class="btn btn-outline-primary btn-sm" style="padding: 10px 20px;">
+      <i class="bi bi-stars me-2"></i> Analizar con IA
+    </button>
+  </div>
+</div>
+
+<!-- Cards de IA: Asistente, Predicciones, Alertas -->
+<div class="row g-4 mt-4">
+
+  <!-- 🤖 Asistente IA -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100">
+      <h5 class="mb-3"><i class="bi bi-cpu me-2"></i> Asistente IA</h5>
+      <ul class="list-group list-group-flush">
+        {% for rec in ia_recomendaciones %}
+          <li class="list-group-item">
+            {{ rec }}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">
+            No hay recomendaciones hoy.
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 💡 Predicciones -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100">
+      <h5 class="mb-3"><i class="bi bi-graph-up-arrow me-2"></i> Predicciones</h5>
+      <ul class="list-group list-group-flush">
+        {% for pred in ia_predicciones %}
+          <li class="list-group-item">
+            {{ pred }}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">
+            Sin predicciones disponibles.
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 🚨 Alertas -->
+  <div class="col-12 col-lg-4">
+    <div class="card p-3 shadow-sm h-100 border-danger">
+      <h5 class="mb-3 text-danger"><i class="bi bi-exclamation-octagon me-2"></i> Alertas</h5>
+      <ul class="list-group list-group-flush">
+        {% for alert in ia_alertas %}
+          <li class="list-group-item text-danger">
+            {{ alert }}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">
+            No hay alertas críticas.
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div id="ia-result" class="card p-3 mb-4 d-none">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div style="flex: 1;">
+      <small class="text-muted"><i class="bi bi-robot me-1"></i> Análisis IA</small>
+      <p class="mt-2 mb-0" id="ia-text"></p>
+    </div>
+    <button id="btn-close-ia" class="btn btn-close" style="margin-left: 15px;" aria-label="Cerrar"></button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('pedidosChart').getContext('2d');
+const isDarkMode = document.body.classList.contains('dark-mode'); // Detección del modo
+
+// Se definen colores para mejor contraste y consistencia
+const labelColor = isDarkMode ? '#dddddd' : '#666';
+const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+const mainColor = '#66BB6A'; // Verde, similar al color de las ganancias
+
+// Convertir la variable de Django a un string JSON seguro y parsearlo en JS
+const pedidosData = JSON.parse("{{ pedidos_data|escapejs }}");
+
+// Calcular máximo dinámico para el eje Y y añadir un 20% de padding
+const maxVal = pedidosData && pedidosData.length ? Math.max(...pedidosData) : 0;
+let yMax = 0;
+if (maxVal <= 1) {
+  yMax = 2; // evitar máximo igual a 0/1 que hace la gráfica muy plana
+} else {
+  yMax = Math.ceil(maxVal * 1.2); // 20% de espacio por encima del mayor valor
+}
+
+new Chart(ctx, {
+type: 'line',
+data: {
+ labels: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+ datasets: [{
+ label: 'Ventas',
+ data: pedidosData,
+ borderColor: mainColor, 
+ backgroundColor: 'rgba(102, 187, 106, 0.15)',
+ borderWidth: 3, 
+ pointRadius: 4, 
+ pointBackgroundColor: mainColor,
+ fill: true,
+ tension: 0.4
+ }]
+},
+options: {
+ responsive: true,
+ maintainAspectRatio: false, 
+ scales: {
+ x: {
+  ticks: { color: labelColor }, 
+  grid: { color: gridColor, drawBorder: false } 
+ },
+ y: {
+    beginAtZero: true,
+    min: 0,
+    max: yMax,
+    ticks: { color: labelColor, precision: 0 }, 
+    grid: { color: gridColor, drawBorder: false } 
+ }
+ },
+ plugins: {
+ legend: {
+  labels: { color: labelColor } 
+ },
+ tooltip: {
+  backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.8)' : 'rgba(255, 255, 255, 0.8)',
+  titleColor: isDarkMode ? '#dddddd' : '#333',
+  bodyColor: isDarkMode ? '#dddddd' : '#333',
+  borderColor: mainColor,
+  borderWidth: 1
+ }
+ }
+}
+});
+</script>
+
+<script>
+const btnIA = document.getElementById("btn-ia");
+const iaResult = document.getElementById("ia-result");
+const iaText = document.getElementById("ia-text");
+const btnCloseIA = document.getElementById("btn-close-ia");
+
+btnCloseIA.addEventListener("click", () => {
+  iaResult.classList.add("d-none");
+});
+
+btnIA.addEventListener("click", async () => {
+  btnIA.disabled = true;
+  btnIA.innerText = "⏳ Analizando...";
+
+  try {
+    const response = await fetch("{% url 'dashboard_ia' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}"
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.ok) {
+      iaText.innerText = data.resumen;
+      iaResult.classList.remove("d-none");
+    } else {
+      iaText.innerText = "⚠️ Error al generar análisis IA";
+      iaResult.classList.remove("d-none");
+    }
+
+  } catch (error) {
+    iaText.innerText = "❌ Error de conexión con IA";
+    iaResult.classList.remove("d-none");
+  }
+
+  btnIA.disabled = false;
+  btnIA.innerText = "🤖 Analizar con IA";
+});
+</script>
+<script>
+  const graficaCategoria = {{ grafica_categoria|safe }};
+  const graficaProducto = {{ grafica_producto|safe }};
+  const graficaCaducidad = {{ grafica_caducidad|safe }};
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const isDarkMode = document.body.classList.contains('dark-mode');
+
+  function crearTorta(id, labels, data) {
+    const canvas = document.getElementById(id);
+    if (!canvas || !labels || !data) return;
+
+    // Paleta moderna de colores claros y armónicos
+    const coloresPrincipales = [
+      '#86EFAC', // Verde claro
+      '#93C5FD', // Azul claro
+      '#FCD34D', // Amarillo claro
+      '#F87171', // Rojo claro
+      '#DDD6FE', // Púrpura claro
+      '#A5F3FC', // Cian claro
+      '#FBCFE8', // Rosa claro
+      '#C7D2FE'  // Índigo claro
+    ];
+
+    // Generar colores suficientes según cantidad de datos
+    const colores = labels.map((_, i) => coloresPrincipales[i % coloresPrincipales.length]);
+    const coloresConAlpha = colores.map(c => c + 'E6'); // 90% opacity
+
+    new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colores,
+          borderColor: isDarkMode ? '#2a2a2a' : '#fff',
+          borderWidth: 2,
+          hoverBorderWidth: 3,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: isDarkMode ? '#d4d4d4' : '#555',
+              font: { size: 12, weight: '500' },
+              padding: 15,
+              usePointStyle: true,
+              pointStyle: 'circle'
+            }
+          },
+          tooltip: {
+            backgroundColor: isDarkMode ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+            titleColor: isDarkMode ? '#fff' : '#000',
+            bodyColor: isDarkMode ? '#ddd' : '#333',
+            borderColor: isDarkMode ? '#444' : '#ddd',
+            borderWidth: 1,
+            cornerRadius: 8,
+            padding: 12,
+            font: { size: 12 },
+            displayColors: true
+          }
+        }
+      }
+    });
+  }
+
+  crearTorta(
+    "pieCategoria",
+    graficaCategoria.labels,
+    graficaCategoria.data
+  );
+
+  crearTorta(
+    "pieProducto",
+    graficaProducto.labels,
+    graficaProducto.data
+  );
+
+  crearTorta(
+    "pieCaducidad",
+    graficaCaducidad.labels,
+    graficaCaducidad.data
+  );
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  
+  const isDarkMode = document.body.classList.contains('dark-mode');
+  const labelColor = isDarkMode ? '#dddddd' : '#666';
+  const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+  // Comparación mensual
+  const comparacionData = {{ comparacion_mensual|safe }};
+  
+  const ctxComparacion = document.getElementById('chartComparacionMensual');
+  if (ctxComparacion && comparacionData) {
+    
+    const mesAnterior = comparacionData.data[0];
+    const mesActual = comparacionData.data[1];
+    const cambio = mesAnterior > 0 ? ((mesActual - mesAnterior) / mesAnterior * 100).toFixed(1) : 0;
+    const simbolo = cambio > 0 ? '↑' : cambio < 0 ? '↓' : '→';
+    
+    new Chart(ctxComparacion, {
+      type: 'bar',
+      data: {
+        labels: comparacionData.labels,
+        datasets: [{
+          label: 'Ingresos',
+          data: comparacionData.data,
+          backgroundColor: ['#93C5FD', '#66BB6A'],
+          borderColor: ['#3B82F6', '#4CAF50'],
+          borderWidth: 2,
+          borderRadius: 6,
+          barThickness: 40
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            ticks: { color: labelColor, font: { size: 11 } },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { 
+              color: labelColor,
+              callback: function(value) {
+                return '$' + value.toLocaleString('es-CO', {maximumFractionDigits: 0});
+              }
+            },
+            grid: { color: gridColor, drawBorder: false }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+            titleColor: isDarkMode ? '#fff' : '#000',
+            bodyColor: isDarkMode ? '#ddd' : '#333',
+            borderColor: '#66BB6A',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return 'Ingresos: $' + context.parsed.y.toLocaleString('es-CO', {maximumFractionDigits: 0});
+              },
+              afterLabel: function(context) {
+                if (context.dataIndex === 1 && mesAnterior > 0) {
+                  return simbolo + ' ' + Math.abs(cambio) + '%';
+                }
+                return '';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Ventas vs Egresos
+  const ventasEgresosData = {{ ventas_vs_egresos|safe }};
+  
+  const ctxVentasEgresos = document.getElementById('chartVentasVsEgresos');
+  if (ctxVentasEgresos && ventasEgresosData) {
+    
+    const ventas = ventasEgresosData.ventas;
+    const egresos = ventasEgresosData.egresos;
+    const ganancia = ventasEgresosData.ganancia;
+    
+    new Chart(ctxVentasEgresos, {
+      type: 'bar',
+      data: {
+        labels: ['Ventas', 'Egresos Totales'],
+        datasets: [{
+          label: 'Monto',
+          data: [ventas, egresos],
+          backgroundColor: ['#66BB6A', '#F87171'],
+          borderColor: ['#4CAF50', '#EF4444'],
+          borderWidth: 2,
+          borderRadius: 6,
+          barThickness: 40
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: { 
+              color: labelColor,
+              callback: function(value) {
+                return '$' + value.toLocaleString('es-CO', {maximumFractionDigits: 0});
+              }
+            },
+            grid: { color: gridColor, drawBorder: false }
+          },
+          y: {
+            ticks: { color: labelColor, font: { size: 11 } },
+            grid: { display: false }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+            titleColor: isDarkMode ? '#fff' : '#000',
+            bodyColor: isDarkMode ? '#ddd' : '#333',
+            borderColor: '#66BB6A',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return context.label + ': $' + context.parsed.x.toLocaleString('es-CO', {maximumFractionDigits: 0});
+              },
+              afterLabel: function(context) {
+                if (context.dataIndex === 1) {
+                  const simboloGanancia = ganancia >= 0 ? '✅' : '⚠️';
+                  return simboloGanancia + ' Ganancia: $' + Math.abs(ganancia).toLocaleString('es-CO', {maximumFractionDigits: 0});
+                }
+                return '';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+});
+</script>
+
+{% endblock %}
+

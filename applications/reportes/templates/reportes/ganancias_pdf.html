@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .resumen {
+      margin-bottom: 20px;
+    }
+    .box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .total {
+      font-size: 14px;
+      font-weight: bold;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 10px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Reporte de Ganancias</h1>
+
+  <p>
+    <strong>Desde:</strong> {{ inicio|default:"-" }}
+    &nbsp;&nbsp;
+    <strong>Hasta:</strong> {{ fin|default:"-" }}
+  </p>
+
+  <div class="resumen">
+    <div class="box">
+      <p>Total Ventas:</p>
+      <p class="total">$ {{ resumen.total_ventas|default:"0.00" }}</p>
+    </div>
+
+    <div class="box">
+      <p>Costo Total:</p>
+      <p class="total">$ {{ resumen.total_costo|default:"0.00" }}</p>
+    </div>
+
+    <div class="box">
+      <p>Ganancia Neta:</p>
+      <p class="total">$ {{ resumen.total_ganancia|default:"0.00" }}</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Reporte generado automáticamente por el sistema</p>
+  </footer>
+
+</body>
+</html>

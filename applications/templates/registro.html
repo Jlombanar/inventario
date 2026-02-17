@@ -1,0 +1,441 @@
+{% load socialaccount widget_tweaks %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+/* === BASE LOGIN === */
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fafc, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 430px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 20px 50px rgba(0,0,0,.08);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+h2 {
+  font-weight: 800;
+  text-align: center;
+  color: #0f172a;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 1.8rem;
+  font-size: .95rem;
+}
+
+.form-label {
+  font-size: .85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.form-control {
+  border-radius: 12px;
+  padding: .7rem .9rem;
+  border: 1px solid #e5e7eb;
+}
+
+.form-control:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  border: none;
+  border-radius: 999px;
+  padding: .7rem;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-google {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e5e7eb;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: .6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-google:hover {
+  background: #f1f5f9;
+}
+
+.btn-volver {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  background: white;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.btn-volver:hover {
+  background: #a7f3d0;
+}
+
+/* === PASSWORD UI === */
+.position-relative input {
+  padding-right: 3rem;
+}
+
+.position-relative button {
+  border: none;
+  background: transparent;
+  position: absolute;
+  right: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.position-relative svg {
+  width: 20px;
+  height: 20px;
+  color: #8b949e;
+}
+
+.hidden { display: none }
+
+/* === PASSWORD STRENGTH === */
+.password-strength-bar-container {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.password-strength-bar-fill {
+  height: 100%;
+  width: 0;
+  transition: all .3s;
+}
+</style>
+</head>
+
+<body>
+
+<a href="{% url 'home' %}" class="btn-volver">
+  <i class="bi bi-arrow-left"></i> Volver
+</a>
+
+<div class="login-card">
+  <h2>Registro</h2>
+  <p class="subtitle">Crea tu cuenta</p>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="POST" novalidate>
+{% csrf_token %}
+
+{% for field in form %}
+<div class="mb-3">
+  <label class="form-label">{{ field.label }}</label>
+
+  {% if field.name == "password" or field.name == "confirmar_password" %}
+  <div class="position-relative">
+    {{ field|add_class:"form-control" }}
+
+    <button type="button" id="toggle-password-{{ field.name }}">
+      <svg id="eye-icon-open-{{ field.name }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        <path stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7"/>
+      </svg>
+      <svg id="eye-icon-closed-{{ field.name }}" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-width="2" d="M3 3l18 18"/>
+      </svg>
+    </button>
+  </div>
+
+  {% if field.name == "password" %}
+  <div class="password-strength-bar-container">
+    <div id="password-strength-bar" class="password-strength-bar-fill"></div>
+  </div>
+  <div id="password-live-check" class="small mt-1"></div>
+  {% endif %}
+
+  {% else %}
+    {{ field|add_class:"form-control" }}
+  {% endif %}
+
+  {% if field.errors %}
+    <div class="text-danger small">{{ field.errors|striptags }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+<button class="btn btn-primary w-100">Registrarse</button>
+</form>
+
+<a href="{% provider_login_url 'google' process='login' %}&google_register=1" class="btn btn-google w-100 mt-3">
+  <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20">
+  Continuar con Google
+</a>
+
+<p class="text-center mt-3">
+  ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+</p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Modal: contraseña inválida -->
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color: #161b22; color: #f0f6fc;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Contraseña no válida</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+
+        <p>La contraseña que ingresaste no cumple los requisitos:</p>
+
+        <ul>
+          {% if form.errors.password %}
+            {% for err in form.errors.password %}
+              <li>{{ err }}</li>
+            {% endfor %}
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            {% for err in form.non_field_errors %}
+              <li>{{ err }}</li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+
+        <hr>
+
+        <strong>Requisitos para una contraseña segura:</strong>
+        <ul>
+          <li>Al menos 8 caracteres</li>
+          <li>No ser una contraseña muy común</li>
+          <li>No ser completamente numérica</li>
+          <li>Usa letras y números; símbolos recomendados</li>
+        </ul>
+
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.querySelector("form");
+    const passwordInput = document.querySelector("input[name='password1'], input[name='password']");
+    
+    form.addEventListener("submit", function (e) {
+
+        const pass = passwordInput.value.trim();
+        let errores = [];
+
+        // 🔹 Reglas que coinciden con tus validators reales
+        if (pass.length < 8) {
+            errores.push("La contraseña debe tener al menos 8 caracteres.");
+        }
+
+        const comunes = ["password", "123456", "12345678", "qwerty", "abc123", "contraseña"];
+        if (comunes.includes(pass.toLowerCase())) {
+            errores.push("La contraseña es demasiado común.");
+        }
+
+        if (/^\d+$/.test(pass)) {
+            errores.push("La contraseña no puede ser solo números.");
+        }
+
+        // ❌ Si hay errores, mostrar modal y NO enviar
+        if (errores.length > 0) {
+            e.preventDefault();
+
+            let lista = document.querySelector("#passwordModal .modal-body ul");
+            lista.innerHTML = "";
+            errores.forEach(err => {
+                lista.innerHTML += `<li>${err}</li>`;
+            });
+
+            var modal = new bootstrap.Modal(document.getElementById('passwordModal'));
+            modal.show();
+        }
+
+    });
+
+});
+</script>
+
+<script>
+
+  // --- FUNCIÓN CRÍTICA QUE ESTABA FALTANDO O INCOMPLETA ---
+function setupPasswordToggle(fieldName) {
+    // 1. Obtener elementos por ID dinámico (según tu HTML)
+    const toggleButton = document.getElementById(`toggle-password-${fieldName}`);
+    const passwordInput = document.getElementById(`id_${fieldName}`);
+    const openIcon = document.getElementById(`eye-icon-open-${fieldName}`);
+    const closedIcon = document.getElementById(`eye-icon-closed-${fieldName}`);
+
+    if (toggleButton && passwordInput) {
+        // 2. Adjuntar el evento de clic al botón del ojito
+        toggleButton.addEventListener('click', function(e) {
+            e.preventDefault(); // Evita cualquier comportamiento de formulario si está dentro de un <form>
+
+            // 3. Alternar el tipo de input (password <-> text)
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // 4. Alternar los iconos (mostrar el que corresponde)
+            // La clase 'hidden' es la que oculta el SVG
+            if (openIcon) openIcon.classList.toggle('hidden');
+            if (closedIcon) closedIcon.classList.toggle('hidden');
+        });
+    }
+}
+// --- FIN DE LA FUNCIÓN setupPasswordToggle ---
+
+</script>
+
+<script>
+// --- CÓDIGO UNIFICADO PARA BARRA DE FUERZA, COINCIDENCIA Y OJITO ---
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. Elementos del DOM
+    const passwordInput = document.getElementById('id_password');
+    const confirmInput = document.getElementById('id_confirmar_password');
+    const strengthBar = document.getElementById('password-strength-bar');
+    const feedbackDiv = document.getElementById('password-live-check');
+    const confirmFeedback = document.getElementById('confirm-feedback');
+
+    // Si no encontramos los elementos, detenemos el script
+    if (!passwordInput || !strengthBar || !confirmInput) return;
+
+    // --- LÓGICA DE FUERZA ---
+
+    const calculateStrength = (password) => {
+        let score = 0;
+        const length = password.length;
+        if (length > 0) score += 20;
+        if (length >= 8) score += 20;
+        if (/[a-z]/.test(password)) score += 10;
+        if (/[A-Z]/.test(password)) score += 10;
+        if (/[0-9]/.test(password)) score += 10;
+        if (/[^A-Za-z0-9]/.test(password)) score += 10;
+        if (length >= 12) score += 20;
+        return Math.min(score, 100);
+    };
+
+    // --- LÓGICA DE COINCIDENCIA ---
+    const checkConfirmation = () => {
+        const password = passwordInput.value;
+        const confirmation = confirmInput.value;
+
+        if (confirmation.length === 0) {
+            confirmFeedback.innerHTML = '';
+            return;
+        }
+
+        if (password === confirmation) {
+            confirmFeedback.innerHTML = '<span class="text-success small">✓ Las contraseñas coinciden.</span>';
+        } else {
+            confirmFeedback.innerHTML = '<span class="text-danger small">✗ Las contraseñas no coinciden.</span>';
+        }
+    };
+
+    // --- ACTUALIZACIÓN PRINCIPAL ---
+    const updateAllFeedback = () => {
+        const password = passwordInput.value;
+        const strengthScore = calculateStrength(password);
+
+        // 1. Actualizar BARRA DE FUERZA
+        strengthBar.style.width = strengthScore + '%';
+        let color = '#ccc'; // Gris (Vacía)
+        let message = '';
+
+        if (password.length > 0) {
+            if (strengthScore < 40) {
+                color = '#ff4d4d'; // Rojo
+                message = '<span class="text-danger small">Contraseña muy débil.</span>';
+            } else if (strengthScore < 80) {
+                color = '#ffaa33'; // Naranja
+                message = '<span style="color: #ffaa33;" class="small">Contraseña de fuerza media.</span>';
+            } else {
+                color = '#7ee787'; // Verde
+                message = '<span style="color: #7ee787;" class="small">✓ Contraseña fuerte.</span>';
+            }
+        } else {
+            // Vaciar mensajes si el campo está vacío
+             message = ''; 
+        }
+
+        strengthBar.style.backgroundColor = color;
+        feedbackDiv.innerHTML = message;
+
+        // 2. Actualizar COINCIDENCIA (si la hay)
+        checkConfirmation();
+    };
+
+    // --- EVENT LISTENERS ---
+
+    passwordInput.addEventListener('input', updateAllFeedback);
+    confirmInput.addEventListener('input', checkConfirmation);
+    
+    // El script del 'ojito' ya estaba bien definido, simplemente se configura ahora:
+    setupPasswordToggle('password');
+    setupPasswordToggle('confirmar_password');
+
+});
+</script>
+
+
+{% if form.errors.password or form.non_field_errors %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var modalEl = document.getElementById('passwordModal');
+    var bsModal = new bootstrap.Modal(modalEl);
+    bsModal.show();
+});
+</script>
+{% endif %}
+</body>
+</html>

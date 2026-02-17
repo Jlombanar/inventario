@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+{% block title %}Reportes de Ventas{% endblock %}
+
+
+{% block extra_styles %}
+<!-- Modal Styles -->
+<style>
+/* Modal mejorado */
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 15px;
+  width: 360px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  animation: zoomIn 0.25s ease;
+}
+
+.modal-content h3 {
+  color: var(--primary-color);
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.modal-content select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95em;
+  margin-bottom: 20px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.modal-content select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(92, 107, 192, 0.3);
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.btn-cancel {
+  background: #E0E0E0;
+  color: #333;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.btn-cancel:hover {
+  background: #ccc;
+}
+
+.btn-generate {
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.btn-generate:hover {
+  background: #4CAF50;
+  transform: scale(1.05);
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Reports Section */
+.reports-section h1 {
+    font-size: 1.8em;
+    color: var(--active-link-text);
+    background-color: var(--primary-color);
+    padding: 15px 25px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.report-card {
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.back-btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: var(--primary-color);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.back-btn i {
+    margin-right: 8px;
+}
+.back-btn:hover {
+    background-color: #4CAF50;
+}
+
+.table-container {
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+thead th {
+    padding: 10px 15px;
+    background-color: var(--primary-color);
+    color: var(--active-link-text);
+    text-align: left;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+tbody td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-color-dark);
+}
+tbody tr:last-child td {
+    border-bottom: none;
+}
+.chart-cell {
+    height: 45px;
+    width: 40%;
+    display: flex;
+    align-items: center;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+        /* SOLUCIÓN DE FALLO: Forzar el cierre de backdrops o modales fantasmas */
+    .modal-backdrop {
+        /* Fuerza la invisibilidad del fondo oscuro de Bootstrap */
+        display: none !important;
+        opacity: 0 !important;
+    }
+    /*
+    .modal {
+         Asegura que los modales también estén ocultos si no se usan 
+        display: none !important;
+    }*/
+    
+    /* Si estás usando el modal-custom 
+    .modal-custom {
+        display: none !important;
+    }*/
+    
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+            <section class="reports-section">
+                <h1>REPORTES DE VENTAS</h1>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MESES</th>
+                                <th>N° VENTAS</th>
+                                <th>CUMPLIMIENTO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reporte %}
+                            <tr>
+                                <td>{{ r.mes }}</td>
+                                <td>{{ r.ventas }}</td>
+                                <td class="chart-cell">
+                                    <canvas id="bar-chart-mes-{{ forloop.counter }}"></canvas>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="controls-container">
+                    <a href="{% url 'reportes:dashboard' %}" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+
+                    <!-- Botón PDF -->
+                    <a href="#" id="abrirModal" class="back-btn">
+                        <i class="fas fa-file-pdf"></i> Descargar PDF
+                    </a>
+
+                    <!-- Modal PDF -->
+                    <div id="pdfModal" class="modal" style="display:none;">
+                        <div class="modal-content animate">
+                            <h3>Selecciona el usuario para generar el PDF</h3>
+
+                            <form id="pdfForm" method="get" action="{% url 'reportes:reporte_ventas_pdf' %}">
+                                <select name="usuario_id" class="form-select" required>
+                                    <option value="todos">Todos (Admin + Vendedores)</option>
+                                    <option value="{{ user.id }}">{{ user.username }} (Admin)</option>
+
+                                    {% for vendedor in user.vendedores_creados.all %}
+                                        <option value="{{ vendedor.id }}">{{ vendedor.username }}</option>
+                                    {% empty %}
+                                        <option disabled>No hay vendedores registrados</option>
+                                    {% endfor %}
+                                </select>
+
+                                <div class="modal-buttons">
+                                    <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                                    <button type="submit" class="btn-generate">
+                                        <i class="fas fa-file-pdf"></i> Generar PDF
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+{% endblock content %}
+{% block extra_scripts %}
+
+<!-- Incluir Chart.js desde CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<!-- Script funcional -->
+<script>
+    // Script de usuario para el menú
+    function toggleMenu() {
+        document.getElementById('user-dropdown').classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.getElementById('user-dropdown');
+        const toggle = document.querySelector('.user-toggle');
+        // Cerrar el menú si se hace clic fuera
+        if (menu && toggle && !toggle.contains(e.target) && !menu.contains(e.target)) {
+            menu.classList.remove('show');
+        }
+    });
+
+
+    // Modal: abrir / cerrar y comportamiento
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('pdfModal');
+        const abrir = document.getElementById('abrirModal');
+
+        if (!abrir) return;
+
+        {% if user.rol == 'vendedor' %}
+            // Vendedor descarga directo
+            abrir.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = "{% url 'reportes:reporte_inventario_pdf' %}";
+            });
+        {% else %}
+            abrir.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (modal) modal.style.display = 'flex';
+            });
+        {% endif %}
+    });
+
+    function cerrarModal() {
+        const modal = document.getElementById('pdfModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    // Función global como fallback para abrir modal / descarga directa
+    function openPdfModal(e) {
+        if (e) e.preventDefault();
+        const modal = document.getElementById('pdfModal');
+        {% if user.rol == 'vendedor' %}
+            // Vendedor: ir directo a la generación de PDF
+            window.location.href = "{% url 'reportes:reporte_inventario_pdf' %}";
+            return;
+        {% else %}
+            if (modal) modal.style.display = 'flex';
+        {% endif %}
+    }
+
+    // Cerrar modal si se hace click fuera del contenido
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('pdfModal');
+        if (!modal || modal.style.display !== 'flex') return;
+        const content = modal.querySelector('.modal-content');
+        if (!content.contains(e.target) && e.target.id !== 'abrirModal') {
+            modal.style.display = 'none';
+        }
+    });
+    </script>
+
+<script>
+    const reporteVentas = {{ reporte|safe }};
+</script>
+
+<script>
+    // Registrar plugin de datalabels
+    Chart.register(ChartDataLabels);
+
+    // Color según cumplimiento
+    function getColor(percentage) {
+        if (percentage >= 100) return '#4CAF50'; // Verde
+        if (percentage >= 80) return '#40C4FF';  // Azul
+        if (percentage >= 40) return '#FF9800';  // Naranja
+        return '#F44336';                        // Rojo
+    }
+
+    // Validación de seguridad
+    if (typeof reporteVentas === 'undefined') {
+        console.error('reporteVentas no está definido');
+    } else {
+
+        reporteVentas.forEach((item, index) => {
+
+            const cumplimiento = parseInt(item.cumplimiento);
+            const restante = 100 - cumplimiento;
+
+            const ctx = document.getElementById(`bar-chart-mes-${index + 1}`);
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [''],
+                    datasets: [
+                        {
+                            data: [cumplimiento],
+                            backgroundColor: getColor(cumplimiento),
+                            borderColor: getColor(cumplimiento),
+                            borderWidth: 1,
+                            barPercentage: 1,
+                            categoryPercentage: 1,
+                            datalabels: {
+                                color: 'white',
+                                anchor: 'end',
+                                align: 'end',
+                                offset: 5,
+                                formatter: value => value + '%',
+                                font: {
+                                    weight: 'bold',
+                                    size: 10
+                                }
+                            }
+                        },
+                        {
+                            data: [restante],
+                            backgroundColor: '#e0e0e0',
+                            borderColor: '#e0e0e0',
+                            borderWidth: 1,
+                            barPercentage: 1,
+                            categoryPercentage: 1,
+                            datalabels: { display: false }
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                label: () => `${cumplimiento}% Cumplido`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            max: 100,
+                            min: 0,
+                            display: false,
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            display: false,
+                            grid: { display: false }
+                        }
+                    },
+                    layout: {
+                        padding: {
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            bottom: 0
+                        }
+                    }
+                }
+            });
+        });
+    }
+</script>
+
+
+{% endblock extra_scripts %}
+
+
+

@@ -1,0 +1,1246 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.venta-header-box {
+    background: #ffffff;
+    padding: 20px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.venta-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #3f51b5;
+}
+
+.venta-subtitle {
+    margin: 5px 0 0;
+    font-size: 1rem;
+    color: #6b7280;
+}
+
+/* === ADAPTACIÓN AL MODO OSCURO === */
+
+.dark-mode .venta-header-box {
+    background: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none !important;
+}
+
+.dark-mode .venta-title {
+    color: var(--primary-color) !important;
+}
+
+.dark-mode .venta-subtitle {
+    color: var(--text-color-light) !important; /* Gris claro */
+}
+
+/* 1. Tarjetas y contenedores principales (Bootstrap .card) */
+.dark-mode .card {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-color-dark) !important;
+}
+.dark-mode .card-body h5 {
+    color: var(--text-color-dark) !important;
+}
+
+
+/* 2. Formularios (Inputs y Selects) */
+.dark-mode .form-label {
+    color: var(--text-color-dark) !important;
+}
+
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: var(--input-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-color-dark) !important;
+}
+
+/* 3. Tabla (Carrito) */
+.dark-mode .table-bordered {
+    border-color: var(--border-color) !important;
+}
+
+.dark-mode .table-bordered > :not(caption) > * {
+    border-color: var(--border-color) !important;
+}
+
+.dark-mode .table-sm th, 
+.dark-mode .table-sm td {
+    color: var(--text-color-dark) !important;
+}
+
+/* Encabezado de la tabla del carrito */
+.dark-mode .table-light {
+    background-color: var(--secondary-color) !important;
+}
+.dark-mode .table-light th {
+    color: var(--text-color-dark) !important;
+}
+
+/* 4. Botón de agregar producto */
+.dark-mode .btn-outline-primary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+.dark-mode .btn-outline-primary:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+/* Estilo para el botón de Advertencia */
+.dark-mode .modal-card .btn-warning {
+    background-color: #ffc107 !important; /* Amarillo */
+    border-color: #ffc107 !important;
+    color: #343a40 !important; /* Texto oscuro */
+}
+
+.dark-mode .modal-card {
+    background: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5) !important;
+}
+
+
+.dark-mode .modal-card h5 {
+    color: var(--primary-color) !important;
+}
+
+.dark-mode .text-muted {
+    color: var(--text-color-light) !important;
+}
+
+/* 6. Botones dentro del modal de pago/confirmación */
+.dark-mode #confirmAgregarSi.btn-outline-primary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    background-color: transparent !important;
+}
+.dark-mode #confirmAgregarSi.btn-outline-primary:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+/* Asegura que el botón primario del modal no se vea raro */
+.dark-mode .modal-card .btn-primary {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+.dark-mode .modal-card .btn-secondary {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+}
+
+/* 2. Formularios (Inputs y Selects) */
+/* Estas reglas cubren los inputs de Cliente y Forma de pago,
+   y deberían cubrir también los inputs/selects del carrito. */
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: var(--input-bg) !important; /* Gris oscuro para inputs */
+    border-color: var(--border-color) !important;
+    color: var(--text-color-dark) !important; /* Texto claro */
+}
+
+/* 7. Inputs Específicos dentro de la Tabla de Productos */
+/* A veces se requiere más especificidad para los elementos dentro de las tablas */
+.dark-mode #tablaDetalles .form-select,
+.dark-mode #tablaDetalles .form-control {
+    background-color: var(--input-bg) !important; /* Asegura el fondo oscuro */
+    color: var(--text-color-dark) !important;     /* Asegura el texto claro */
+    border-color: var(--border-color) !important; /* Asegura el borde oscuro */
+}
+
+/* 8. Botón Eliminar 'x' en la tabla */
+.dark-mode .eliminar-fila {
+    background-color: #d9534f !important; /* Rojo */
+    color: white !important;
+    border: none !important;
+}
+
+/* 9. Estilo del 'total' en la caja de la tabla */
+.dark-mode .card-body .text-end strong {
+    color: var(--text-color-dark) !important; /* El 'Total: S/' debe ser visible */
+}
+.dark-mode .card-body .text-end strong #totalGeneral {
+    color: #4CAF50 !important; /* Asegura que el número Total sea verde claro */
+}
+
+/* ... dentro de tu bloque <style> ... */
+
+/* 2. Formularios (Inputs y Selects) - Corrección de color de etiquetas */
+.dark-mode .form-label,
+.dark-mode .card-body h5 { /* El "Productos" es un h5 */
+    color: var(--text-color-dark) !important; /* Texto claro para las etiquetas */
+}
+
+/* -------------------------------------- */
+
+/* 3. Tabla (Carrito) */
+/* ... tus reglas de tabla ya existentes ... */
+
+/* 7. Inputs Específicos dentro de la Tabla de Productos */
+.dark-mode #tablaDetalles .form-select,
+.dark-mode #tablaDetalles .form-control {
+    background-color: var(--input-bg) !important; /* Gris oscuro para inputs */
+    color: var(--text-color-dark) !important;  /* Texto claro */
+    border-color: var(--border-color) !important;
+}
+
+/* -------------------------------------- */
+
+/* **NUEVA CORRECCIÓN 2: Títulos de columnas de la tabla** */
+/* El thead .table-light ya adapta el fondo, pero los títulos de las columnas (Producto, Cantidad, Precio unitario, Subtotal) deben ser visibles */
+.dark-mode .table-light th {
+    color: var(--text-color-dark) !important; /* Asegura texto claro para los títulos de la columna */
+    background-color: var(--secondary-color) !important; /* Fondo del encabezado de la tabla */
+}
+
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: var(--input-bg) !important; /* OK */
+    border-color: var(--border-color) !important;
+    color: var(--text-color-dark) !important; /* OK */
+}
+
+.dark-mode #tablaDetalles .subtotal-cell {
+    /* Fondo oscuro para la celda de subtotal */
+    background-color: var(--input-bg) !important; 
+    color: var(--text-color-dark) !important; /* Texto S/ 0.00 en color claro */
+}
+
+.dark-mode #tablaDetalles td:last-child {
+    /* Fondo oscuro para la celda que contiene el botón 'x' */
+    background-color: var(--card-bg) !important; 
+    /* El botón 'x' ya se adapta con .dark-mode .eliminar-fila */
+}
+
+.dark-mode #tablaDetalles tbody tr {
+    /* Asegurar que el fondo de la fila sea oscuro */
+    background-color: var(--card-bg) !important;
+}
+
+.venta-header-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 15px;
+}
+
+.venta-box {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.venta-box small {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.venta-monto {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.venta-monto.verde {
+    color: #16a34a;
+}
+
+.venta-monto.azul {
+    color: #2563eb;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .venta-header-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* DARK MODE */
+.dark-mode .venta-box {
+    background: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none !important;
+}
+.dark-mode .venta-box small {
+    color: var(--text-color-light) !important;
+}
+.dark-mode .venta-monto {
+    color: var(--text-color-dark) !important;
+}
+
+
+</style>
+
+
+<div class="card-centered">
+
+  <!-- CUADRO ESTILIZADO -->
+  <div class="venta-header-grid mb-4">
+
+    <!-- 1. TÍTULO -->
+    <div class="venta-box">
+        <h3 class="venta-title mb-1">Registrar Nueva Venta</h3>
+        <p class="venta-subtitle mb-0">
+            Agrega uno o varios productos y realiza la venta.
+        </p>
+    </div>
+
+    <!-- 2. TOTAL VENDIDO HOY -->
+    <div class="venta-box text-center">
+        <small>Total vendido hoy</small>
+        <div class="venta-monto azul">
+            $ {{ total_vendido_hoy|default:"0.00" }}
+        </div>
+    </div>
+
+    <!-- 3. TOTAL DE ESTA VENTA -->
+    <div class="venta-box text-center">
+        <small>Total de la venta</small>
+        <div class="venta-monto verde">
+            $ <span id="totalGeneral">0.00</span>
+        </div>
+    </div>
+</div>
+
+
+  <form id="ventaForm" method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="row g-3 mb-3">
+
+    <!-- BOTÓN ARRIBA -->
+    <div class="col-md-12 mb-2">
+        <button
+            type="button"
+            class="btn btn-sm btn-outline-primary"
+            id="btnNuevoCliente"
+        >
+            + Nuevo cliente
+        </button>
+    </div>
+
+    <!-- CLIENTE -->
+    <div class="col-md-8">
+        <label for="id_cliente" class="form-label">
+            Cliente
+        </label>
+        {{ form.cliente }}
+    </div>
+
+    <!-- FORMA DE PAGO -->
+    <div class="col-md-4">
+        <label class="form-label">
+            Forma de pago
+        </label>
+        {{ form.forma_pago }}
+    </div>
+
+</div>
+
+
+    <!-- TABLA CARRITO -->
+
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <label for="barcodeInput" class="form-label mb-1 fw-bold">
+                <i class="bi bi-upc-scan me-1"></i> Escanear Código de Barras
+            </label>
+            <input type="text" id="barcodeInput" class="form-control form-control-lg" placeholder="Escanee el producto aquí..." autofocus>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Productos</h5>
+          <button type="button" id="btnAgregarFila" class="btn btn-sm btn-outline-primary">
+            + Agregar producto
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm table-fixed" id="tablaDetalles">
+            <thead class="table-light">
+              <tr>
+                <th style="width:45%;">Producto</th>
+                <th style="width:15%;">Cantidad</th>
+                <th style="width:20%;">Precio unitario</th>
+                <th style="width:15%;">Subtotal + IVA(19%)</th>
+                <th style="width:5%;"></th>
+              </tr>
+            </thead>
+            <tbody id="bodyDetalles">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="{% url 'ventas:lista_ventas' %}" class="btn btn-secondary"><i class="bi bi-arrow-left"> </i> Volver</a>
+      <button type="button" id="guardarVentaBtn" class="btn btn-success">Guardar venta</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODALES -->
+
+<div id="clienteModal" class="modal-custom" aria-hidden="true">
+  <div class="modal-card">
+    <h5 class="mb-3">Registrar cliente</h5>
+
+    <div class="mb-2">
+      <label class="form-label">Nombre completo</label>
+      <input type="text" id="clienteNombre" class="form-control">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Teléfono</label>
+      <input type="text" id="clienteTelefono" class="form-control">
+    </div>
+
+        <div class="mb-2">
+            <label class="form-label">Documento de identidad</label>
+            <input type="text" id="clienteDocumento" class="form-control" placeholder="Documento de identidad">
+        </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-secondary w-50" id="cancelarClienteBtn">
+        Cancelar
+      </button>
+      <button class="btn btn-success w-50" id="guardarClienteBtn">
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="pagoModal" class="modal-custom" aria-hidden="true" role="dialog">
+  <div class="modal-card">
+
+    <!-- 🔹 SECCIÓN PAGO -->
+    <div id="seccionPago">
+        <h5 class="mb-3">
+            Total de la venta: S/ <span id="totalPagoSpan">0.00</span>
+        </h5>
+
+        <div id="efectivoFields">
+            <label class="form-label">¿Con cuánto paga?</label>
+            <input type="number" id="pagoCliente" min="0" step="0.01" class="form-control mb-2">
+
+            <p class="mb-1">
+                Vuelto: <strong id="vueltoCliente">S/ 0.00</strong>
+            </p>
+        </div>
+
+        <div class="text-end mt-3">
+            <button type="button" id="cancelPagoBtn" class="btn btn-secondary">Volver</button>
+            <button type="button" id="aceptarPagoBtn" class="btn btn-success">Aceptar y Guardar</button>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div id="imprimirModal" class="modal-custom" aria-hidden="true" style="display:none;">
+  <div class="modal-card text-center">
+      <h5 class="mb-3"><i class="fas fa-print"></i> Venta guardada correctamente</h5>
+      <p>¿Desea imprimir la factura?</p>
+
+      <div class="d-flex gap-2 mt-3">
+          <button type="button" id="noImprimirBtn" class="btn btn-secondary w-50">
+              No
+          </button>
+          <button type="button" id="siImprimirBtn" class="btn btn-success w-50">
+              Sí, imprimir
+          </button>
+      </div>
+  </div>
+</div>
+
+
+    <div id="transferenciaFields" class="d-none text-center">
+        <div class="mb-2">
+            <label class="form-label">Banco / Plataforma</label>
+            <select id="bancoTransferencia" class="form-select">
+                <option value="">-- Seleccionar --</option>
+                <option value="Nequi">Nequi</option>
+                <option value="Daviplata">Daviplata</option>
+                <option value="Bancolombia">Bancolombia</option>
+            </select>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label">Referencia de la transferencia</label>
+            <input
+                type="text"
+                id="referenciaTransferencia"
+                class="form-control"
+                placeholder="Ej: 987654321"
+            >
+        </div>
+
+        <p class="text-muted text-center mt-2">
+            💳 El pago se realizará por transferencia.
+        </p>
+    </div>
+
+<div id="advertenciaModal" class="modal-custom" aria-hidden="true" role="dialog">
+    <div class="modal-card text-center" style="max-width: 400px;">
+        <h5 class="mb-3 text-danger">⚠️ Advertencia de Validación</h5>
+        <p id="advertenciaMensaje" class="text-muted mb-4"></p>
+        <button id="cerrarAdvertenciaBtn" class="btn btn-warning w-100">Entendido</button>
+    </div>
+</div>
+
+<!-- TEMPLATE DE SELECT PRODUCTOS -->
+<template id="optionProductoTemplate">
+  <option value="">-- Seleccionar --</option>
+  {% for p in productos %}
+    <option value="{{ p.id }}" data-precio="{{ p.precio|default_if_none:'' }}">
+      {{ p.nombre }}
+    </option>
+  {% endfor %}
+</template>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ---------- UTILIDADES Y VARIABLES GLOBALES ----------
+        const productosOptionsHTML = document.getElementById('optionProductoTemplate').innerHTML;
+        const bodyDetalles = document.getElementById('bodyDetalles');
+        const totalGeneralSpan = document.getElementById('totalGeneral');
+        const guardarBtn = document.getElementById('guardarVentaBtn');
+        const confirmModal = document.getElementById('confirmAgregarModal');
+        const pagoModal = document.getElementById('pagoModal');
+
+        // Variables del Nuevo Modal de Advertencia
+        const advertenciaModal = document.getElementById('advertenciaModal');
+        const advertenciaMensaje = document.getElementById('advertenciaMensaje');
+        const cerrarAdvertenciaBtn = document.getElementById('cerrarAdvertenciaBtn');
+        let clienteInput; // Declarada aquí para usarla en mostrarError
+
+        // 🎯 NUEVAS VARIABLES GLOBALES PARA MANEJO DE ADVERTENCIA Y REDIRECCIÓN
+        let productosAgotados = []; // Lista de nombres de productos que quedan en 0
+        let autoRedirectTimeout; // Variable para controlar el temporizador de redirección
+
+        const imprimirModal = document.getElementById('imprimirModal');
+        const siImprimirBtn = document.getElementById('siImprimirBtn');
+        const noImprimirBtn = document.getElementById('noImprimirBtn');
+
+        let ventaRecienCreadaId = null;
+        let redirectPostVenta = null;
+
+        // CSRF token helper (Django)
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // 🎯 NUEVAS VARIABLES PARA LECTURA DE CÓDIGO 🎯
+        const barcodeInput = document.getElementById('barcodeInput');
+        const searchUrl = "{% url 'ventas:buscar_producto_por_codigo' %}";
+
+        // Función para configurar el modal de pago según la forma de pago seleccionada
+        function configurarModalPago() {
+            const formaPago = document.getElementById('id_forma_pago').value;
+            const efectivoFields = document.getElementById('efectivoFields');
+            const transferenciaFields = document.getElementById('transferenciaFields');
+            const pagoClienteInput = document.getElementById('pagoCliente');
+
+            if (formaPago === 'Transferencia') {
+                efectivoFields.classList.add('d-none');
+                transferenciaFields.classList.remove('d-none');
+                pagoClienteInput.value = '';
+            } else {
+                efectivoFields.classList.remove('d-none');
+                transferenciaFields.classList.add('d-none');
+                pagoClienteInput.focus();
+            }
+        }
+
+        // Función para mostrar un error en la ventana modal
+        function mostrarError(mensaje) {
+            advertenciaMensaje.textContent = mensaje;
+            advertenciaModal.style.display = 'flex';
+            advertenciaModal.setAttribute('aria-hidden', 'false');
+            if (clienteInput) {
+                clienteInput.focus(); // Devuelve el foco al campo del cliente
+            }
+        }
+
+        // Cierra el modal de advertencia al hacer clic en el botón
+        cerrarAdvertenciaBtn.addEventListener('click', function() {
+            advertenciaModal.style.display = 'none';
+            advertenciaModal.setAttribute('aria-hidden', 'true');
+        });
+
+        // 🎯 NUEVA FUNCIÓN: Muestra el modal con las advertencias de stock 🎯
+        function mostrarAdvertenciaStock(redirectUrl) {
+            // 1. Crear el mensaje HTML a partir de la lista de productos agotados
+            const htmlMensajes = '<ul>' + productosAgotados.map(nombre => 
+                `<li>El stock de **${nombre}** ha llegado a CERO (0) unidades.</li>`
+            ).join('') + '</ul>';
+            
+            // 2. Actualizar contenido del modal de advertencia
+            document.querySelector('#advertenciaModal h5').innerHTML = '⚠️ Advertencia de Stock Agotado';
+            advertenciaMensaje.innerHTML = htmlMensajes;
+            
+            // 3. Mostrar el modal (oculta el de pago primero)
+            // Ocultar sección de pago
+            document.getElementById("seccionPago").style.display = "none";
+
+            // Mostrar sección imprimir
+            document.getElementById("seccionImprimir").style.display = "block";
+
+            advertenciaModal.style.display = 'flex';
+            advertenciaModal.setAttribute('aria-hidden', 'false');
+
+            // 4. Iniciar el temporizador de 4 segundos para la redirección
+            autoRedirectTimeout = setTimeout(() => {
+                // Redirige automáticamente
+                if (advertenciaModal.style.display === 'flex') {
+                    window.location.href = redirectUrl;
+                }
+            }, 4000); 
+            
+            cerrarAdvertenciaBtn.focus();
+        }
+
+        // 🎯 EVENTO PARA CERRAR EL MODAL DE ADVERTENCIA MANUALMENTE 🎯
+        cerrarAdvertenciaBtn.addEventListener('click', function() {
+            clearTimeout(autoRedirectTimeout); // Detener el temporizador
+            advertenciaModal.style.display = 'none';
+            advertenciaModal.setAttribute('aria-hidden', 'true');
+            
+            // Redirigir inmediatamente usando la URL guardada en el botón (o fallback)
+            const redirectUrl = document.getElementById('aceptarPagoBtn').dataset.redirect || "{% url 'ventas:lista_ventas' %}";
+            window.location.href = redirectUrl;
+        });
+        
+        // ---------- LÓGICA DE DETALLES DE VENTA (CARRITO) ----------
+
+        // ... (Tu código de crearFilaDetalle, onProductoChange, recalcularFila, etc. va aquí) ...
+        // Como este código es muy largo, no lo repito, pero asegúrate de que esté incluido.
+
+        // Crear fila de detalle
+        function crearFilaDetalle(productoId = '', cantidad = 1, precio = '') {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <select class="form-select producto-select">${productosOptionsHTML}</select>
+                </td>
+                <td><input type="number" class="form-control cantidad-input" min="1" value="${cantidad}"></td>
+                <td><input type="number" class="form-control precio-input" step="0.01" value="${precio}" readonly></td>
+                <td class="subtotal-cell text-end">S/ 0.00</td>
+                <td class="text-center"><button class="btn btn-sm btn-danger eliminar-fila small-btn">x</button></td>
+            `;
+            const select = tr.querySelector('.producto-select');
+            if (productoId) select.value = productoId;
+
+            select.addEventListener('change', onProductoChange);
+            tr.querySelector('.cantidad-input').addEventListener('input', onCantidadChange);
+            tr.querySelector('.eliminar-fila').addEventListener('click', (e) => {
+                e.preventDefault();
+                tr.remove();
+                recalcularTotales();
+            });
+
+            bodyDetalles.appendChild(tr);
+            recalcularFila(tr);
+            return tr;
+        }
+
+        function onProductoChange(e) {
+            const select = e.target;
+            const precioAttr = select.selectedOptions[0]?.dataset?.precio || '';
+            const tr = select.closest('tr');
+            const precioInput = tr.querySelector('.precio-input');
+            if (precioAttr !== '') {
+                precioInput.value = parseFloat(precioAttr).toFixed(2);
+            } else {
+                precioInput.value = '';
+            }
+            recalcularFila(tr);
+        }
+
+        function onCantidadChange(e) {
+            const tr = e.target.closest('tr');
+            recalcularFila(tr);
+        }
+
+
+        function recalcularFila(tr) {
+            const cantidad = parseFloat(tr.querySelector('.cantidad-input').value) || 0;
+            const precio = parseFloat(tr.querySelector('.precio-input').value) || 0;
+            const subtotal = cantidad * precio;
+            const IVA_RATE = 0.19; // 19% de IVA
+            const iva = subtotal * IVA_RATE;
+            const subtotalConIva = subtotal + iva;
+            tr.querySelector('.subtotal-cell').textContent = `S/ ${subtotalConIva.toFixed(2)}`;
+            recalcularTotales();
+        }
+
+        function recalcularTotales() {
+            let total = 0;
+            const IVA_RATE = 0.19; // 19% de IVA
+            document.querySelectorAll('#bodyDetalles tr').forEach(tr => {
+                const cantidad = parseFloat(tr.querySelector('.cantidad-input').value) || 0;
+                const precio = parseFloat(tr.querySelector('.precio-input').value) || 0;
+                const subtotal = cantidad * precio;
+                const iva = subtotal * IVA_RATE;
+                total += subtotal + iva;
+            });
+            totalGeneralSpan.textContent = total.toFixed(2);
+            const totalHeader = document.getElementById('totalVentaHeader');
+            if (totalHeader) {
+                totalHeader.textContent = total.toFixed(2);
+            }
+            return total;
+        }
+
+        // Añadir fila por botón
+        document.getElementById('btnAgregarFila').addEventListener('click', function(e) {
+            e.preventDefault();
+            crearFilaDetalle();
+        });
+
+        // Pre-agregar una fila al cargar
+        //crearFilaDetalle();
+
+        // 🎯 LÓGICA CLAVE: AÑADIR PRODUCTO POR CÓDIGO 🎯
+        function buscarYAgregarProducto(codigo) {
+            
+            // 1. Petición AJAX al servidor Django
+            fetch(searchUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                },
+                body: JSON.stringify({ 
+                    codigo_de_barras: codigo 
+                }) 
+            })
+            .then(response => {
+                if (response.status === 404) {
+                    throw new Error('Producto no encontrado.');
+                }
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'Error desconocido del servidor.');
+                    });
+                }
+                return response.json();
+            })
+            .then(producto => {
+                // 2. Si el producto existe: Añadirlo o actualizarlo en la tabla
+                agregarOActualizarFila(producto.id, producto.precio);
+
+            })
+            .catch(error => {
+                console.error("Error de búsqueda:", error);
+                // Usamos tu modal de advertencia para mostrar el error de búsqueda
+                mostrarError(`Error al escanear: ${error.message}`);
+            })
+            .finally(() => {
+                // 3. Limpiar y reenfocar el input, LISTO para el siguiente escaneo.
+                barcodeInput.value = '';
+                barcodeInput.focus();
+            });
+        }
+        
+        // 🎯 FUNCIÓN DE AÑADIR/ACTUALIZAR FILA 🎯
+        function agregarOActualizarFila(productoId, precio) {
+            const filas = document.querySelectorAll('#bodyDetalles tr');
+            let filaExistente = null;
+
+            // Intentar encontrar la fila existente
+            filas.forEach(tr => {
+                const select = tr.querySelector('.producto-select');
+                if (select && select.value == productoId) {
+                    filaExistente = tr;
+                }
+            });
+            
+            if (filaExistente) {
+                // A. Producto ya en el carrito: Aumentar la cantidad
+                const cantidadInput = filaExistente.querySelector('.cantidad-input');
+                let nuevaCantidad = parseInt(cantidadInput.value) + 1;
+                
+                // (Opcional) Aquí podrías validar contra el stock del producto
+                // Por simplicidad, solo aumentamos.
+                
+                cantidadInput.value = nuevaCantidad;
+                recalcularFila(filaExistente);
+                
+            } else {
+                // B. Producto nuevo: Crear una nueva fila
+                const nuevaFila = crearFilaDetalle(productoId, 1, parseFloat(precio).toFixed(2));
+                
+                // Deshabilitar el select de producto en las filas añadidas por escáner
+                const select = nuevaFila.querySelector('.producto-select');
+                if (select) {
+                    select.disabled = true; 
+                }
+            }
+        }
+        
+        
+        // -------------------------------------------------------------
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Asignamos la referencia al input del cliente aquí, donde el DOM ya está cargado
+
+            // 🎯 ESCUCHA DE LA PISTOLA LECTORA 🎯
+            if (barcodeInput) {
+                barcodeInput.addEventListener('keypress', function(event) {
+                    // La pistola lectora simula escribir el código y presionar ENTER (keyCode 13)
+                    if (event.key === 'Enter') { 
+                        event.preventDefault(); // Evitar que el Enter envíe el formulario principal
+                        
+                        const codigo = barcodeInput.value.trim();
+                        if (codigo) {
+                            buscarYAgregarProducto(codigo);
+                        } else {
+                            // Si se presiona Enter sin código, simplemente reenfocar
+                            barcodeInput.focus();
+                        }
+                    }
+                });
+                
+                // Asegurar que el foco siempre esté en el campo de código de barras (importante para si el usuario hace clic en otro lado)
+                document.body.addEventListener('click', function() {
+                    if (document.activeElement !== barcodeInput && !pagoModal.style.display === 'flex' && !confirmModal.style.display === 'flex') {
+                        barcodeInput.focus();
+                    }
+                });
+
+                // Si el modal de advertencia se cierra, reenfocar el código de barras
+                cerrarAdvertenciaBtn.addEventListener('click', function() {
+                    // ... (resto del código ya existente) ...
+                    barcodeInput.focus(); // 👈 Añadir esto al cerrar el modal
+                });
+                
+                // Foco inicial al cargar
+                barcodeInput.focus();
+            }
+            
+            // Asignamos la referencia al input del cliente aquí, donde el DOM ya está cargado
+
+            clienteInput = document.getElementById('id_cliente'); 
+            const ventaForm = document.getElementById('ventaForm');
+            
+            if (!clienteInput) return;
+
+            // 1. Validación mientras el usuario escribe (INPUT event): Elimina números
+            clienteInput.addEventListener('input', function(e) {
+                const input = e.target;
+                let valor = input.value;
+                
+                // Eliminar Números y Caracteres Especiales no permitidos
+                const regexNumeros = /[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g;
+                const valorLimpio = valor.replace(regexNumeros, '');
+                
+                if (valor !== valorLimpio) {
+                    input.value = valorLimpio;
+                }
+            });
+            
+            // 2. Validación al intentar guardar (se enlaza a 'aceptarPagoBtn')
+            document.getElementById('aceptarPagoBtn').addEventListener('click', function(e) {
+                const nombre = clienteInput.value.trim();
+                // filter(Boolean) elimina elementos vacíos que pueden quedar por múltiples espacios
+                const palabras = nombre.split(/\s+/).filter(Boolean);
+
+                // A. VALIDACIÓN DE REPETICIÓN EXCESIVA DE LETRAS (ej: aaaa)
+                const regexRepetidas = /(.)\1{3,}/i; 
+                if (regexRepetidas.test(nombre)) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    mostrarError("El nombre no debe contener la misma letra repetida 4 o más veces consecutivas (ej: 'aaaa'). Por favor, verifique el nombre.");
+                    return;
+                }
+
+                // B. VALIDACIÓN DE LONGITUD MÍNIMA DE PALABRAS
+                if (palabras.length < 2) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault(); 
+                    mostrarError("El nombre está incompleto. Por favor, ingrese el nombre y el apellido del cliente (mínimo dos palabras).");
+                    return;
+                }
+                
+                // C. VALIDACIÓN DE PALABRAS DEMASIADO CORTAS (1 o 2 letras)
+                let contienePalabraCorta = false;
+                for (const palabra of palabras) {
+                    if (palabra.length <= 2) {
+                        contienePalabraCorta = true;
+                        break;
+                    }
+                }
+                
+                if (contienePalabraCorta && palabras.length < 3) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault(); 
+                    mostrarError("Una parte del nombre es demasiado corta. Intente ingresar el nombre completo y ambos apellidos para mayor validez.");
+                    return;
+                }
+                
+                // Si todas las validaciones pasan, el flujo de guardado original continúa en el código de abajo.
+            }, true); // El 'true' asegura que esta validación corra antes que el resto del código del botón.
+            
+            // Aseguramos que el modal de advertencia también se pueda cerrar con ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && advertenciaModal.style.display === 'flex') {
+                    advertenciaModal.style.display = 'none';
+                    advertenciaModal.setAttribute('aria-hidden', 'true');
+                }
+            });
+        });
+        
+        // ---------- FLUJO DE GUARDADO (MODALES + ENVÍO AJAX - Código original) ----------
+
+        guardarBtn.addEventListener('click', function() {
+            const filas = Array.from(document.querySelectorAll('#bodyDetalles tr'));
+            if (filas.length === 0) {
+                alert("Agrega al menos un producto antes de continuar.");
+                return;
+            }
+            
+            // Ir directo al modal de pago (sin confirmación intermedia)
+            document.getElementById('totalPagoSpan').textContent = totalGeneralSpan.textContent;
+            document.getElementById('pagoCliente').value = '';
+            document.getElementById('vueltoCliente').textContent = 'S/ 0.00';
+            
+            configurarModalPago();
+            
+            pagoModal.style.display = 'flex';
+            pagoModal.setAttribute('aria-hidden', 'false');
+        });
+
+        // Pago modal input -> recalcula vuelto
+        document.getElementById('pagoCliente').addEventListener('input', function() {
+            const pago = parseFloat(this.value) || 0;
+            const total = parseFloat(totalGeneralSpan.textContent) || 0;
+            const vuelto = pago - total;
+            const elem = document.getElementById('vueltoCliente');
+            if (vuelto < 0) {
+                elem.textContent = `Pago insuficiente`;
+                elem.style.color = 'crimson';
+            } else {
+                elem.textContent = `S/ ${vuelto.toFixed(2)}`;
+                elem.style.color = 'green';
+            }
+        });
+
+        // Volver desde modal de pago
+        document.getElementById('cancelPagoBtn').addEventListener('click', function() {
+            pagoModal.style.display = 'none';
+            pagoModal.setAttribute('aria-hidden', 'true');
+        });
+
+        // Aceptar pago -> armar payload y enviar por fetch (CÓDIGO MODIFICADO)
+        document.getElementById('aceptarPagoBtn').addEventListener('click', async function() {
+            // El código de validación de cliente ya se ejecutó.
+
+            const formaPagoSeleccionada = document.getElementById('id_forma_pago').value;
+
+            if (formaPagoSeleccionada === 'Transferencia') {
+                const banco = document.getElementById('bancoTransferencia').value;
+                const referencia = document.getElementById('referenciaTransferencia').value.trim();
+
+                if (!banco) {
+                    mostrarError("Seleccione el banco o plataforma de la transferencia.");
+                    return;
+                }
+
+                if (!referencia || referencia.length < 4) {
+                    mostrarError("Ingrese una referencia válida de la transferencia.");
+                    return;
+                }
+            }
+            
+            const items = [];
+            let ok = true;
+
+            document.querySelectorAll('#bodyDetalles tr').forEach(tr => {
+                const producto = tr.querySelector('.producto-select').value;
+                const cantidad = tr.querySelector('.cantidad-input').value;
+                const precio = tr.querySelector('.precio-input').value;
+
+                if (!producto || !cantidad || !precio || Number(cantidad) <= 0 || Number(precio) <= 0) {
+                    ok = false;
+                } else {
+                    items.push({
+                        producto_id: Number(producto),
+                        cantidad: Number(cantidad),
+                        precio: Number(precio)
+                    });
+                }
+            });
+
+            if (!ok || items.length === 0) {
+                alert('Verifica que cada fila tenga producto, cantidad y precio válidos.');
+                return;
+            }
+
+            // ... (resto del armado del payload, que es correcto) ...
+            const formEl = document.getElementById('ventaForm');
+            const formData = new FormData(formEl);
+            const ventaObj = {
+                cliente: clienteInput.value || 'Consumidor Final',
+                cliente_fk: clienteInput.dataset.clienteId || null, // 👈 NUEVA LÍNEA
+                forma_pago: formData.get('forma_pago') || 'Efectivo',
+                banco: document.getElementById('bancoTransferencia')?.value || null,
+                referencia: document.getElementById('referenciaTransferencia')?.value || null
+            };
+            const formaPago = formData.get('forma_pago');
+            const montoPagado = formaPago === 'Transferencia'
+                ? parseFloat(totalGeneralSpan.textContent)
+                : parseFloat(document.getElementById('pagoCliente').value) || 0;
+            const payload = {
+                venta: ventaObj,
+                items: items,
+                monto_pagado: montoPagado
+            };
+
+            try {
+                const resp = await fetch("{% url 'ventas:nueva_venta' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                // 1. Obtener el mensaje de error del backend
+                const msg = data.error || 'Error al guardar la venta. (Error Desconocido)';
+
+                // 2. Cerrar el modal de pago
+                pagoModal.style.display = 'none';
+                
+                // 3. 🎯 USAR TU MODAL CUSTOMIZADO EN SU LUGAR 🎯
+                document.querySelector('#advertenciaModal h5').textContent = '❌ Error de Stock';
+                document.querySelector('#advertenciaModal h5').classList.add('text-danger'); 
+                advertenciaMensaje.textContent = msg; 
+                
+                advertenciaModal.style.display = 'flex';
+                advertenciaModal.setAttribute('aria-hidden', 'false');
+                
+                // Asegurar que el botón de advertencia tenga el texto correcto
+                cerrarAdvertenciaBtn.textContent = 'Aceptar';
+
+                return; // Detiene el flujo de guardado
+            }
+
+                // -----------------------------------------------------------------
+                // ✅ MANEJO DE ÉXITO Y ADVERTENCIA DE STOCK CERO
+                // -----------------------------------------------------------------
+                
+                const redirectUrl = data.redirect || "{% url 'ventas:lista_ventas' %}";
+                
+                // 1. Obtener la lista de productos que quedaron sin stock
+                productosAgotados = data.stock_cero_warnings || [];
+
+                if (productosAgotados.length > 0) {
+                    // 2. Si hay advertencias: Mostrar modal de advertencia
+                    
+                    // Guarda la URL de redirección en el botón para usarla si el usuario cierra el modal manualmente
+                    document.getElementById('aceptarPagoBtn').dataset.redirect = redirectUrl; 
+
+                    ventaRecienCreadaId = data.venta_id;
+                    redirectPostVenta = redirectUrl;
+
+                    mostrarAdvertenciaStock(redirectUrl);
+                    
+                    // No redirige inmediatamente, espera a la función mostrarAdvertenciaStock
+                    return; 
+                }
+
+                // 3. Éxito SIN advertencias: redirigir inmediatamente
+                // Guardamos ID y redirect
+                ventaRecienCreadaId = data.venta_id;
+                redirectPostVenta = redirectUrl;
+
+                // Cerrar modal de pago
+                pagoModal.style.display = 'none';
+                pagoModal.setAttribute('aria-hidden', 'true');
+
+                // Mostrar modal imprimir
+                imprimirModal.style.display = 'flex';
+                imprimirModal.setAttribute('aria-hidden', 'false');
+
+                
+            } catch (err) {
+                console.error(err);
+                alert('Ocurrió un error al comunicarse con el servidor.');
+            }
+        });
+
+        // Crear cliente desde el modal
+        const btnNuevoCliente = document.getElementById('btnNuevoCliente');
+        const clienteModal = document.getElementById('clienteModal');
+        const clienteNombre = document.getElementById('clienteNombre');
+        const clienteTelefono = document.getElementById('clienteTelefono');
+        const clienteDocumento = document.getElementById('clienteDocumento');
+        const guardarClienteBtn = document.getElementById('guardarClienteBtn');
+        const cancelarClienteBtn = document.getElementById('cancelarClienteBtn');
+        const inputClienteVenta = document.getElementById('id_cliente');
+
+        // 🎯 VALIDACIÓN EN TIEMPO REAL - NOMBRE (solo letras)
+        clienteNombre.addEventListener('input', function(e) {
+            let valor = e.target.value;
+            // Eliminar números y caracteres especiales
+            const valorLimpio = valor.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+            if (valor !== valorLimpio) {
+                e.target.value = valorLimpio;
+            }
+        });
+
+        // 🎯 VALIDACIÓN EN TIEMPO REAL - TELÉFONO (solo números, max 10)
+        clienteTelefono.addEventListener('input', function(e) {
+            let valor = e.target.value;
+            // Solo números
+            const valorLimpio = valor.replace(/[^0-9]/g, '');
+            // Máximo 10 dígitos
+            e.target.value = valorLimpio.slice(0, 10);
+        });
+
+        // 🎯 VALIDACIÓN EN TIEMPO REAL - DOCUMENTO (solo números, max 11)
+        clienteDocumento.addEventListener('input', function(e) {
+            let valor = e.target.value;
+            // Solo números
+            const valorLimpio = valor.replace(/[^0-9]/g, '');
+            // Máximo 11 dígitos
+            e.target.value = valorLimpio.slice(0, 11);
+        });
+
+        // Abrir modal de nuevo cliente
+        btnNuevoCliente.addEventListener('click', function(e) {
+            e.preventDefault();
+            clienteNombre.value = '';
+            clienteTelefono.value = '';
+            clienteDocumento.value = '';
+            clienteModal.style.display = 'flex';
+            clienteModal.setAttribute('aria-hidden', 'false');
+            clienteNombre.focus();
+        });
+
+        // Cerrar modal sin guardar
+        cancelarClienteBtn.addEventListener('click', function() {
+            clienteModal.style.display = 'none';
+            clienteModal.setAttribute('aria-hidden', 'true');
+        });
+
+        // Guardar cliente
+        guardarClienteBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            const nombre = clienteNombre.value.trim();
+            const telefono = clienteTelefono.value.trim();
+            const documento = clienteDocumento.value.trim();
+
+            // VALIDACIONES FRONTEND
+            if (!nombre) {
+                mostrarError('El nombre es requerido.');
+                return;
+            }
+
+            const palabras = nombre.split(/\s+/).filter(Boolean);
+            if (palabras.length < 2) {
+                mostrarError('Debe ingresar al menos nombre y apellido.');
+                return;
+            }
+
+            if (telefono && telefono.length !== 10) {
+                mostrarError('El teléfono debe tener exactamente 10 dígitos.');
+                return;
+            }
+
+            if (documento && (documento.length < 6 || documento.length > 11)) {
+                mostrarError('El documento debe tener entre 6 y 11 dígitos.');
+                return;
+            }
+
+            try {
+                const resp = await fetch("{% url 'clientes:crear_cliente_ajax' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify({ nombre, telefono, documento })
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarError(data.error || "Error al registrar cliente.");
+                    return;
+                }
+
+                // 🔥 GUARDAR EL ID DEL CLIENTE
+                inputClienteVenta.value = data.nombre;
+                inputClienteVenta.dataset.clienteId = data.id;
+
+                // cerrar modal
+                clienteModal.style.display = 'none';
+                clienteModal.setAttribute('aria-hidden', 'true');
+
+            } catch (err) {
+                console.error(err);
+                mostrarError("Error de conexión.");
+            }
+        });
+    
+        // 🎯 BOTÓN NO IMPRIMIR
+        noImprimirBtn.addEventListener('click', function() {
+            imprimirModal.style.display = 'none';
+            imprimirModal.setAttribute('aria-hidden', 'true');
+            window.location.href = redirectPostVenta;
+        });
+
+        // 🎯 BOTÓN SÍ IMPRIMIR
+        siImprimirBtn.addEventListener('click', function() {
+            imprimirModal.style.display = 'none';
+            imprimirModal.setAttribute('aria-hidden', 'true');
+
+            // Abrir factura en nueva pestaña
+            window.open(`/ventas/factura/${ventaRecienCreadaId}/`, '_blank');
+
+            // Luego ir a lista ventas
+            window.location.href = redirectPostVenta;
+        });
+    
+</script>
+{% endblock %}

@@ -1,0 +1,742 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* NAVBAR FLOTANTE */
+.floating-navbar {
+  position: fixed;
+  top: 20px;
+  width: 100%;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+}
+
+.nav-container {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 50px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+  border: none;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.logo img {
+  height: 80px;
+  width: auto;
+  display: block;
+  transform: translateY(9px);
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #475569;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: #2563eb;
+}
+
+.nav-btn {
+  background-color: #2563eb;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: #1d4ed8;
+}
+
+/* 🎯 HERO - OCUPA TODA LA PANTALLA 🎯 */
+.hero {
+  min-height: 100vh; /* 👈 Ocupa toda la altura de la pantalla */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+}
+
+.hero-grid {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.hero h1 span {
+  color: #2563eb;
+}
+
+.hero p {
+  color: #475569;
+  max-width: 520px;
+  margin: 1.5rem 0 2.5rem;
+  font-size: 1.1rem;
+}
+
+.hero-image {
+  border-radius: 24px;
+  height: 380px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+/* HERO STATS */
+.hero-stats {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* BOTONES */
+.btn-primary {
+  background-color: #2563eb;
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 2rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+}
+
+/* SECTIONS - QUEDAN DESPUÉS DEL HERO */
+section {
+  padding: 6rem 4rem;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.section-desc {
+  text-align: center;
+  color: #475569;
+  max-width: 700px;
+  margin: 1rem auto 4rem;
+  font-size: 1.05rem;
+}
+
+/* FEATURES */
+#funcionalidades {
+  background-color: #f8fafc;
+}
+
+.features-grid {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+}
+
+.feature-card {
+  background-color: #ffffff;
+  padding: 2.5rem;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card i {
+  font-size: 2.5rem;
+  color: #2563eb;
+}
+
+.feature-card h4 {
+  margin-top: 1.2rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.feature-card p {
+  color: #475569;
+  margin-top: 0.5rem;
+}
+
+/* ABOUT SECTION */
+.about-section {
+  padding: 6rem 4rem;
+}
+
+.about-grid {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.about-title h2 {
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.about-text {
+  color: #475569;
+  max-width: 650px;
+  font-size: 1.05rem;
+}
+
+.about-divider {
+  margin: 2.5rem 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.mission-vision {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.mv-item h4 {
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+}
+
+.mv-item p {
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.mv-separator {
+  width: 1px;
+  background-color: #e5e7eb;
+  height: 100%;
+}
+
+/* FAQ SECTION */
+#ayuda {
+  background-color: #f8fafc;
+}
+
+.faq-card {
+  max-width: 750px;
+  margin: 3rem auto 0;
+  background-color: #ffffff;
+  padding: 2.5rem 2rem;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+}
+
+.accordion-item {
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.accordion-button {
+  background-color: transparent !important;
+  color: #0f172a !important;
+  font-weight: 600;
+  padding: 1.2rem 0;
+  font-size: 1.05rem;
+}
+
+.accordion-button:not(.collapsed) {
+  color: #2563eb !important;
+  box-shadow: none;
+}
+
+.accordion-button::after {
+  filter: brightness(0.3);
+}
+
+.accordion-body {
+  color: #475569;
+  padding-bottom: 1.2rem;
+}
+
+/* CONTACT */
+.form-box {
+  max-width: 650px;
+  margin: auto;
+  background-color: #f8fafc;
+  padding: 3rem;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+}
+
+input, textarea {
+  border-radius: 10px !important;
+  border: 1px solid #e5e7eb !important;
+  padding: 0.75rem !important;
+}
+
+input:focus, textarea:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+}
+
+/* FOOTER */
+footer {
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+  color: #64748b;
+  padding: 3rem 0;
+  margin-top: 6rem;
+  background-color: #f8fafc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .hero-image {
+    height: 300px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-title h2 {
+    text-align: center;
+  }
+
+  .mission-vision {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-separator {
+    display: none;
+  }
+
+  .nav-container {
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px 20px;
+  }
+
+  .nav-links {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 6rem 1.5rem 3rem;
+  }
+
+  .hero-stats {
+    justify-content: center;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  section {
+    padding: 4rem 1.5rem;
+  }
+
+  .nav-links {
+    display: none; /* Ocultar en móvil si es necesario */
+  }
+}
+/* 🎯 COMPENSACIÓN PARA EL NAVBAR FIJO 🎯 */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px; /* 👈 Altura del navbar + espacio */
+}
+
+/* O ALTERNATIVA: aplicar directamente a las secciones */
+section {
+  scroll-margin-top: 100px; /* 👈 Compensa el navbar */
+  padding: 6rem 4rem;
+}
+</style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header class="floating-navbar">
+  <div class="nav-container">
+
+    <div class="logo">
+      <a href="/">
+        <img src="{% static 'img/logo.png' %}" alt="Inventory Manager">
+      </a>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#sobre-nosotros">Sobre nosotros</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#ayuda">Ayuda</a>
+      <a href="#contactanos">Contáctanos</a>
+    </nav>
+
+    <a href="{% url 'login' %}" class="nav-btn">Iniciar sesión</a>
+  </div>
+</header>
+<br>
+  <!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <h1>
+        Controla tu <span>inventario</span><br>
+        sin complicaciones
+      </h1>
+      <p>
+        Gestiona productos, ventas y reportes desde una sola plataforma
+        moderna, rápida y segura.
+      </p>
+      <a href="{% url 'registro' %}" class="btn btn-primary">
+        Registrate gratis
+      </a>
+
+<div class="hero-stats">
+  <div class="stat">
+    <span class="stat-number">100+</span>
+    <span class="stat-label">Negocios</span>
+  </div>
+
+  <div class="stat">
+    <span class="stat-number">100%</span>
+    <span class="stat-label">Confiable</span>
+  </div>
+
+  <div class="stat">
+    <span class="stat-number">24/7</span>
+    <span class="stat-label">Soporte</span>
+  </div>
+
+  <div class="stat">
+    <span class="stat-number">5+</span>
+    <span class="stat-label">Años</span>
+  </div>
+</div>
+
+    </div>
+
+    <div class="hero-image">
+      <!-- Imagen representativa -->
+        <img src="{% static 'img/dashboard.jpeg' %}" alt="dashboard">
+    </div>
+  </div>
+</section>
+
+  <!-- FUNCIONALIDADES -->
+
+<section id="funcionalidades">
+  <h2 class="section-title">Funcionalidades</h2>
+  <p class="section-desc">
+    Todo lo que necesitas para manejar tu negocio con control total.
+  </p>
+
+  <div class="features-grid">
+
+    <div class="feature-card">
+      <i class="bi bi-box-seam"></i>
+      <h4>Inventario en tiempo real</h4>
+      <p>Control total de productos, stock y movimientos.</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="bi bi-bell"></i>
+      <h4>Alertas automáticas</h4>
+      <p>Evita quedarte sin stock con notificaciones inteligentes.</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="bi bi-graph-up"></i>
+      <h4>Reportes claros</h4>
+      <p>Visualiza resultados con reportes rápidos y exportables.</p>
+    </div>
+
+    <div class="feature-card">
+      <i class="bi bi-cash"></i>
+      <h4>Registro de ventas</h4>
+      <p>Lleva control diario de ingresos y operaciones.</p>
+    </div>
+
+  </div>
+</section>
+
+  <!-- SOBRE NOSOTROS -->
+  <section id="sobre-nosotros" class="about-section">
+  <div class="about-grid">
+
+    <!-- IZQUIERDA -->
+    <div class="about-title">
+      <h2>Sobre<br>Nosotros</h2>
+    </div>
+
+    <!-- DERECHA -->
+    <div class="about-content">
+      <p class="about-text">
+        En Inventory Manager creemos que el control del inventario no debe ser complicado.
+        Creamos soluciones modernas, intuitivas y eficientes que ayudan a negocios
+        a tomar mejores decisiones y crecer con confianza.
+      </p>
+
+      <hr class="about-divider">
+
+      <div class="mission-vision">
+        <div class="mv-item">
+          <h4>Misión</h4>
+          <p>
+            Facilitar la gestión del inventario mediante tecnología clara,
+            accesible y confiable para cualquier tipo de negocio.
+          </p>
+        </div>
+
+        <div class="mv-separator"></div>
+
+        <div class="mv-item">
+          <h4>Visión</h4>
+          <p>
+            Ser la plataforma de referencia en gestión inteligente de inventarios
+            para pequeñas y medianas empresas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="ayuda">
+  <div class="container text-center">
+    <h2 class="section-title">Centro de Ayuda</h2>
+    <p class="section-desc">
+      Resolvemos tus dudas para que aproveches al máximo la plataforma.
+    </p>
+
+    <div class="faq-card">
+      <div class="accordion" id="faqAccordion">
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#faq1">
+              ¿Cómo puedo registrar productos en el inventario?
+            </button>
+          </h2>
+          <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Puedes agregar productos desde Inventario → “Agregar Producto”. Completa nombre, categoría y cantidad.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#faq2">
+              ¿Puedo recibir alertas de stock bajo?
+            </button>
+          </h2>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Sí. El sistema envía alertas automáticas cuando el stock llega al nivel mínimo configurado.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#faq3">
+              ¿Cómo genero reportes de inventario?
+            </button>
+          </h2>
+          <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              En la sección “Reportes”, puedes generar PDF o Excel con un solo clic.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#faq4">
+              ¿Puedo usar el sistema desde varios dispositivos?
+            </button>
+          </h2>
+          <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Sí, funciona en PC, tablet o móvil, siempre que tengas internet.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#faq5">
+              ¿Cómo puedo contactar soporte técnico?
+            </button>
+          </h2>
+          <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Puedes escribirnos desde la sección “Contáctanos” y responderemos lo antes posible.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- CONTACTANOS (FORMULARIO) -->
+  <section id="contactanos">
+    <div class="form-box">
+      <h2 class="section-title">Contáctanos</h2>
+      <p class="text-center text-secondary mb-4">
+        ¿Tienes dudas o sugerencias? Escríbenos y te responderemos pronto.
+      </p>
+
+      <!-- Django messages -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" action="" class="contact-form">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label>Nombre</label>
+          <input type="text" name="nombre" class="form-control" placeholder="Tu nombre" required>
+        </div>
+
+        <div class="mb-3">
+          <label>Correo Electrónico</label>
+          <input type="email" name="email" class="form-control" placeholder="Tu correo electrónico" required>
+        </div>
+
+        <div class="mb-3">
+          <label>Mensaje</label>
+          <textarea name="mensaje" class="form-control" rows="4" placeholder="Escribe tu mensaje..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 mt-3">
+          <i class="bi bi-send"></i> Enviar Mensaje
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Inventory Manager. Todos los derechos reservados.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

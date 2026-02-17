@@ -1,0 +1,1080 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Inventario{% endblock %}</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        /* Definición de colores por defecto (Modo Claro) */
+        :root {
+            --primary-color: #5C6BC0;
+            --secondary-color: #E8EAF6;
+            --text-color-dark: #333;
+            --text-color-light: #555;
+            --sidebar-bg: #FFFFFF;
+            --content-bg: #F8F9FA; /* Fondo de la página principal */
+            --card-bg: #FFFFFF;
+            --border-color: #E0E0E0;
+            --active-link-bg: #5C6BC0;
+            --active-link-text: #FFFFFF;
+            --white: #FFF;
+            --input-bg: #FFF;
+            --input-border: #ced4da;
+            --modal-header-bg: var(--primary-color);
+            --modal-header-text: var(--white);
+            --btn-primary-text: #FFF;
+            --input-text: #333; /* Texto de input en modo claro */
+        }
+
+        /* 🌙 Estilos para el Modo Oscuro */
+        .dark-mode {
+            /* Colores base para modo oscuro */
+            --primary-color: #7986CB; /* Un poco más claro para contraste */
+            --secondary-color: #3b3b3b; /* Fondo de hover en oscuro */
+            --text-color-dark: #f0f0f0; /* Texto principal claro */
+            --text-color-light: #AAAAAA; /* Texto secundario gris */
+            --sidebar-bg: #2C2C2C; /* Fondo de la barra lateral oscura */
+            --content-bg: #1A1A1A; /* Fondo del contenido muy oscuro */
+            --card-bg: #333333; /* Fondo para navbar, tarjetas, modales */
+            --border-color: #444444;
+            --active-link-bg: #4B6CB7; /* Un color activo más oscuro */
+            --active-link-text: #FFFFFF;
+            --white: #333333; /* Usado en modals, navbar (anteriormente blanco) */
+            --input-bg: #444444; /* Fondo de input más oscuro para contraste */
+            --input-border: #666666;
+            --modal-header-bg: #2C2C2C; /* Para que el header del modal sea oscuro */
+            --modal-header-text: #f0f0f0;
+            --btn-primary-text: #f0f0f0; /* Texto de botón primario en modo oscuro */
+            --input-text: #f0f0f0; /* Nuevo: Color de texto CLARO dentro de los inputs */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            background-color: var(--content-bg);
+            color: var(--text-color-dark);
+        }
+
+        .main-wrapper { 
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            padding: 0 20px 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header i {
+            font-size: 1.5em;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .sidebar-header span {
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--text-color-dark);
+        }
+
+        .menu {
+            flex-grow: 1;
+            padding: 0 20px;
+        }
+
+        .menu h3 {
+            font-size: 0.8em;
+            color: var(--text-color-light);
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu ul li {
+            margin-bottom: 5px;
+        }
+
+        .menu ul li a {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: var(--text-color-dark);
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .menu ul li a:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .menu ul li.active a {
+            background-color: var(--active-link-bg);
+            color: var(--active-link-text);
+        }
+
+        .sidebar-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-color-dark);
+        }
+
+        .sidebar-footer a {
+            color: var(--text-color-dark);
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: var(--primary-color);
+        }
+
+        .content {
+            flex-grow: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            background: var(--card-bg);
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .navbar .admin-title {
+            color: var(--text-color-dark);
+        }
+
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 1rem 0;
+            color: var(--text-color-light);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        /* Corrección final: separación verdadera de iconos en el sidebar */
+        .menu ul li a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 22px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        /* ==== ESTILOS DEL MODO OSCURO GLOBAL ==== */
+        /* Aplicar colores del modo oscuro a elementos principales */
+        body.dark-mode {
+    background-color: var(--content-bg) !important;
+    color: var(--text-color-dark) !important;
+}
+
+        .dark-mode .sidebar {
+            background-color: var(--sidebar-bg);
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        .dark-mode .sidebar-header i {
+            color: var(--primary-color);
+        }
+
+        .dark-mode .sidebar-header span {
+            color: var(--text-color-dark);
+        }
+
+        .dark-mode .menu h3 {
+            color: var(--text-color-light);
+            border-bottom-color: var(--border-color);
+        }
+
+        .dark-mode .menu ul li a {
+            color: var(--text-color-dark);
+        }
+
+        .dark-mode .menu ul li a:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .dark-mode .menu ul li.active a {
+            background-color: var(--active-link-bg);
+            color: var(--active-link-text);
+        }
+
+        .dark-mode .sidebar-footer {
+            border-top-color: var(--border-color);
+            color: var(--text-color-dark);
+        }
+        .dark-mode .sidebar-footer a {
+            color: var(--text-color-dark);
+        }
+
+        .dark-mode .navbar {
+            background: var(--card-bg);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+        .dark-mode .navbar .admin-title {
+            color: var(--text-color-dark);
+        }
+        /* Para el usuario en el navbar */
+        .dark-mode .user-toggle {
+            color: var(--text-color-dark);
+        }
+
+        /* PERFIL Y MODALES */
+        .dark-mode .profile-card { /* Asumiendo que .profile-card envuelve la info del perfil */
+            background: var(--card-bg) !important;
+            border-color: var(--border-color) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+        }
+
+        .dark-mode h2,
+        .dark-mode h4,
+        .dark-mode p {
+            color: var(--text-color-dark) !important;
+        }
+
+        /* Estilos de botones para modo oscuro */
+        .dark-mode .btn-outline-primary {
+            color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+        .dark-mode .btn-outline-primary:hover {
+            background: var(--primary-color) !important;
+            color: var(--active-link-text) !important;
+        }
+        .dark-mode .btn-primary { /* Para el botón de "Guardar cambios" en el modal */
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--btn-primary-text) !important;
+        }
+        .dark-mode .btn-secondary { /* Para el botón de "Cancelar" */
+            background-color: var(--secondary-color) !important;
+            border-color: var(--secondary-color) !important;
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode .btn-close-white {
+            filter: invert(1);
+        }
+        .dark-mode .btn-success { /* Botón de 'Sí, cerrar sesión' */
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+            color: #fff !important;
+        }
+
+        /* Estilos para inputs en modo oscuro */
+        .dark-mode .form-control {
+            /* CORRECCIÓN CLAVE: Fondo oscuro y texto claro para legibilidad */
+            background-color: var(--input-bg) !important;
+            color: var(--input-text) !important;
+            border-color: var(--input-border) !important;
+        }
+        .dark-mode .form-control:focus {
+            background-color: var(--input-bg) !important;
+            color: var(--input-text) !important;
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 0 0.25rem rgba(121, 134, 203, 0.25);
+        }
+        .dark-mode .form-control::placeholder {
+            color: var(--text-color-light) !important;
+        }
+        .dark-mode .form-label {
+            color: var(--text-color-dark) !important;
+        }
+
+
+        /* MODALES PERSONALIZADOS (Asegurar que se adapten a dark-mode) */
+        .modal-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+        }
+        .dark-mode .modal-custom {
+             background: rgba(0,0,0,0.8);
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            color: var(--text-color-dark);
+        }
+        .dark-mode .modal-card {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+        }
+
+
+        /* 🔽 Menú de usuario desplegable */
+        .user-menu {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color-dark);
+            font-size: 0.95em;
+            user-select: none;
+        }
+
+        .user-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 180px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .dark-mode .user-dropdown {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-dropdown.show {
+            display: flex;
+        }
+
+        .user-dropdown a {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: var(--text-color-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .user-dropdown a:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+        /* Estilos específicos para el botón de modo oscuro dentro del dropdown */
+        .user-dropdown #toggleDarkMode {
+            cursor: pointer;
+        }
+        .user-dropdown #toggleDarkMode:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        /* Estilos para el modal de Bootstrap 5 en Dark Mode */
+        .dark-mode .modal-content {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode .modal-header {
+            background-color: var(--modal-header-bg) !important;
+            color: var(--modal-header-text) !important;
+            border-bottom-color: var(--border-color) !important;
+        }
+        .dark-mode .modal-header .modal-title {
+            color: var(--modal-header-text) !important;
+        }
+        .dark-mode .modal-body {
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode .modal-footer {
+            border-top-color: var(--border-color) !important;
+        }
+
+        /* Estilos específicos para el modal de logout */
+        .dark-mode #logoutModal .modal-content {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode #logoutModal .modal-header {
+            background-color: var(--card-bg) !important;
+            border-bottom-color: transparent !important;
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode #logoutModal .modal-title {
+            color: var(--text-color-dark) !important;
+        }
+        .dark-mode #logoutModal .modal-footer {
+            background-color: var(--card-bg) !important;
+            border-top-color: transparent !important;
+        }
+
+        /* Añadir esta regla en el <style> de tu base.html */
+
+        .dark-mode .info-item {
+            /* 1. Cambiar el fondo de la caja de información a un color oscuro */
+            background-color: var(--input-bg) !important; /* Usamos input-bg (gris oscuro) o similar */
+            
+            /* 2. Cambiar el color de todo el texto (el que no tiene strong) */
+            color: var(--text-color-dark) !important;
+        }
+
+        .dark-mode .info-item i {
+            /* Asegurar que los iconos sean visibles */
+            color: var(--primary-color) !important; 
+        }
+
+        /* Si el texto dentro del info-item es un <span> (como en tu código), también apuntamos a él */
+        .dark-mode .info-item span {
+            color: var(--text-color-dark) !important;
+        }
+
+        /* Y forzar el color de las etiquetas <strong> (Usuario:, Email:, etc.) */
+        .dark-mode .info-item strong {
+            color: var(--text-color-dark) !important;
+        }
+
+        .modal.fade:not(.show) {
+    display: none !important;
+    pointer-events: none !important;
+}
+        
+/* Nuevo estilo para el contenedor de mensajes */
+.message-container {
+    /* Fija el contenedor en la ventana de visualización */
+    position: fixed; 
+    
+    /* Mueve el contenedor a la esquina superior */
+    top: 20px; 
+    
+    /* Mueve el contenedor a la esquina derecha */
+    right: 20px; 
+    
+    /* Asegura que esté por encima de otros elementos */
+    z-index: 1050; 
+    
+    /* Define un ancho máximo para las alertas */
+    max-width: 350px; 
+    
+    /* Agrega espacio entre alertas si hay varias */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Estilo del submenú */
+.menu ul li .submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out; /* Animación de expansión */
+    padding-left: 0; /* Asegurar que no haya padding de lista */
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.menu ul li .submenu.open {
+    max-height: 200px; /* Suficientemente grande para contener todas las opciones */
+    transition: max-height 0.3s ease-in;
+}
+
+.menu ul li .submenu a {
+    /* Ajusta el padding para que los sub-elementos se vean identados */
+    padding: 8px 15px 8px 45px; /* Más padding a la izquierda para indentación */
+    font-size: 0.95em;
+}
+
+.submenu-toggle {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.submenu-arrow {
+    transition: transform 0.3s ease;
+    font-size: 0.8em;
+}
+
+.submenu-arrow.rotated {
+    transform: rotate(180deg);
+}
+
+/* Para el modo oscuro, asegurar que los sub-items se vean bien */
+.dark-mode .menu ul li .submenu a:hover {
+    background-color: var(--secondary-color);
+}
+
+/* 🎯 NUEVA CORRECCIÓN: Sobrescribir el box-shadow en el botón 'Detalles' en modo oscuro 🎯 */
+.dark-mode .btn-detalle {
+    box-shadow: none !important;
+}
+
+/* --- ESTILOS PARA EL MODAL DE DETALLES (TABLA DE PRODUCTOS) --- */
+
+/* Encabezado de la tabla de detalles */
+.table-header-details th {
+    background-color: var(--main-blue);
+    color: white;
+    text-align: center;
+}
+
+/* 🎯 FONDO GRIS CLARO PARA LOS CAMPOS DEL MODAL (Modo Claro) 🎯 */
+.detalle-productos-body tr td {
+    background-color: #f8f9fa; /* Gris muy claro */
+    color: #212529; /* Texto oscuro */
+}
+
+/* --- ADAPTACIÓN AL MODO OSCURO --- */
+
+/* Modal Content y Header */
+.dark-mode .modal-content {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+}
+.dark-mode .modal-header {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+/* Tabla Principal */
+.dark-mode .table-responsive { border: none !important; }
+.dark-mode .custom-table {
+  background: var(--card-bg) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3) !important;
+  color: var(--text-color-dark) !important;
+}
+.dark-mode .custom-table th, 
+.dark-mode .custom-table td {
+  color: var(--text-color-dark) !important; 
+  border-bottom: 1px solid var(--border-color) !important; 
+}
+.dark-mode .custom-table tbody tr:hover {
+  background-color: #383e45 !important;
+}
+
+/* Botones y totales */
+.dark-mode .btn-detalle, .dark-mode .btn-eliminar {
+    box-shadow: none !important; /* Elimina la sombra en Modo Oscuro */
+}
+.dark-mode .text-success { color: #4CAF50 !important; }
+
+/* 🎯 FONDO GRIS OSCURO PARA LOS CAMPOS DEL MODAL (Modo Oscuro) 🎯 */
+.dark-mode .detalle-productos-body tr td {
+    background-color: #495057 !important; 
+    color: #f8f9fa !important; 
+}
+
+/* 🟣 Fondo oscuro para la tabla completa */
+.dark-mode #detalle-table {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+}
+
+/* 🟣 Encabezados */
+.dark-mode #detalle-table th {
+    background-color: #1d2124 !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* 🟣 Celdas */
+.dark-mode #detalle-table td {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* 🟣 Bordes de la tabla */
+.dark-mode #detalle-table,
+.dark-mode #detalle-table * {
+    border-color: var(--border-color) !important;
+}
+
+/* 🟣 Inputs y selects dentro de la tabla */
+.dark-mode #detalle-table .form-control,
+.dark-mode #detalle-table select,
+.dark-mode #detalle-table input {
+    background-color: var(--input-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* ===== MODAL SEGURIDAD ===== */
+#passwordModal.modal-security {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+}
+
+#passwordModal .modal-content {
+    background: #ffffff;
+    width: 420px;
+    max-width: 90%;
+    padding: 35px 30px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.35s ease;
+    position: relative;
+}
+
+#passwordModal .modal-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #2e7d32;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#passwordModal .modal-content p {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+/* Botón principal */
+.modal-content .btn-generate {
+    display: inline-block;
+    background: linear-gradient(135deg, #4CAF50, #2E7D32);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.modal-content .btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+}
+
+/* Modo oscuro para el modal de seguridad */
+.dark-mode #passwordModal.modal-security {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.dark-mode #passwordModal .modal-content {
+    background: var(--card-bg);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.dark-mode #passwordModal .modal-content h3 {
+    color: #66BB6A;
+}
+
+.dark-mode #passwordModal .modal-content p {
+    color: var(--text-color-dark);
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px) scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+
+<body>
+
+<div class="main-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-boxes"></i>
+            <span>INVENTORY</span>
+        </div>
+
+        <nav class="menu">
+            <h3>Menú</h3>
+            <ul>
+                <li><a href="{% url 'dashboard' %}"><i class="bi bi-bar-chart-fill"></i> Dashboard</a></li>
+                <li><a href="{% url 'ventas:lista_ventas' %}"><i class="fas fa-chart-line"></i> Ventas</a></li>
+                <li><a href="{% url 'productos_lista' %}"><i class="fas fa-box"></i> Productos</a></li>
+                <li><a href="{% url 'lista_proveedores' %}"><i class="fas fa-truck"></i> Proveedores</a></li>
+                <li><a href="{% url 'compras:lista' %}"><i class="fa fa-cart-plus" aria-hidden="true"></i> Compras</a></li>
+                <li><a href="{% url 'compras:lista_gastos' %}"><i class="fas fa-receipt"></i> Gastos</a></li>
+                <li><a href="{% url 'reportes:dashboard' %}"><i class="fas fa-file-alt"></i> Reportes</a></li>
+                <li><a href="{% url 'lista_usuarios' %}"><i class="fas fa-users"></i> Usuarios</a></li>
+            </ul>
+            <h3>Otros</h3>
+            <ul>
+                <li><a href="{% url 'configuracion:generar_codigos_html' %}"><i class="fas fa-barcode"></i> Generar códigos</a></li>
+                <li><a href="{% url 'clientes:lista' %}"><i class="fas fa-user-check"></i> Clientes</a></li>
+                <li><a href="{% url 'devoluciones:lista' %}"><i class="fas fa-undo"></i> Devoluciones</a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span id="info-username-sidebar"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+            <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <div class="navbar">
+            <div class="admin-title">{{ user.rol }}</div>
+
+            <div class="user-menu">
+                <div class="user-toggle" onclick="toggleMenu()">
+                    <span id="info-username-navbar"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+
+                <div id="user-dropdown" class="user-dropdown">
+                    <a href="{% url 'perfil_usuario' %}"><i class="bi bi-person"></i> Perfil</a>
+                    <a href="#" id="toggleDarkMode" class="mode-toggle-btn">
+                        <i class="bi bi-moon"></i> Modo Oscuro
+                    </a>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Cerrar sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content-wrapper">
+
+            {% if user.is_authenticated and user.rol == 'vendedor' and user.debe_cambiar_password %}
+            <div id="passwordModal" class="modal-security" style="display:flex;">
+                <div class="modal-content">
+                    <h3>🔐 Seguridad de la cuenta</h3>
+                    <p>
+                        Tu contraseña fue creada por tu administrador.<br>
+                        Por tu privacidad, es obligatorio cambiarla.
+                    </p>
+
+                    <div class="modal-buttons">
+                        <a href="{% url 'cambiar_password' %}" class="btn-generate">
+                            Cambiar contraseña
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {# 🔹 Mensajes de error o éxito con el nuevo contenedor #}
+            {% if messages %}
+                <div class="message-container">
+                    {% for message in messages %}
+                        <div id="alerta-{{ forloop.counter }}" 
+                            class="alert alert-{{ message.tags }} alert-dismissible fade show autocerrar" 
+                            role="alert">
+                            {{ message }} 
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer>
+            © 2025 Sistema de Ventas y Gestion de Inventario | Todos los derechos reservados
+        </footer>
+
+    </main>
+</div>
+
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Editar Perfil</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="editProfileForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Apellido</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo</label>
+                        <input type="email" name="email" value="{{ user.email }}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-primary" type="submit">Guardar cambios</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="toast-container">
+    <div id="toastMsg" class="toast text-white bg-success border-0">
+        <div class="d-flex">
+            <div class="toast-body"></div>
+            <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      
+      <div class="modal-header border-0">
+        <h5 class="modal-title">¿Cerrar sesión?</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <p>¿Estás seguro de que deseas cerrar sesión?</p>
+      </div>
+
+      <div class="modal-footer border-0 justify-content-center">
+        <a href="{% url 'logout' %}" class="btn btn-success">Sí, cerrar sesión</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, cancelar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("user-dropdown").classList.toggle("show");
+}
+
+document.addEventListener("click", function(e) {
+    const menu = document.getElementById("user-dropdown");
+    const toggle = document.querySelector(".user-toggle");
+    // Cerrar si se clickea fuera del menú o del botón de toggle
+    if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove("show");
+    }
+});
+</script>
+
+<script>
+document.getElementById('editProfileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    const response = await fetch("{% url 'actualizar_perfil' %}", {
+        method: "POST",
+        headers: { "X-CSRFToken": formData.get("csrfmiddlewaretoken") },
+        body: formData
+    });
+
+    const data = await response.json();
+
+    const toastEl = document.getElementById('toastMsg');
+    const toastBody = toastEl.querySelector('.toast-body');
+    const toast = new bootstrap.Toast(toastEl);
+
+    if (data.success) {
+
+        // Actualizar nombre de usuario en todos los lugares donde aparece
+        document.querySelectorAll("[id^='info-username']").forEach(el => { // Selecciona todos los que empiezan con 'info-username'
+            el.textContent = data.user.username;
+        });
+
+        // Actualizar tarjeta de perfil (si está en esa página)
+        const nameCard = document.querySelector(".profile-card h2");
+        if (nameCard) {
+            nameCard.textContent = `${data.user.first_name} ${data.user.last_name}`;
+        }
+
+        const emailCard = document.querySelector(".profile-card p");
+        if (emailCard) {
+            emailCard.textContent = data.user.email;
+        }
+
+        toastEl.classList.remove("bg-danger");
+        toastEl.classList.add("bg-success");
+        toastBody.textContent = "Perfil actualizado correctamente.";
+        toast.show();
+
+        bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+
+    } else {
+        toastEl.classList.remove("bg-success");
+        toastEl.classList.add("bg-danger");
+        toastBody.textContent = "Error al actualizar perfil.";
+        toast.show();
+    }
+
+});
+</script>
+
+<script>
+    const toggleBtn = document.getElementById("toggleDarkMode");
+    const body = document.body;
+
+    // Función para aplicar/remover dark mode y guardar preferencia
+    function applyDarkMode(isDark) {
+        if (isDark) {
+            body.classList.add("dark-mode");
+            toggleBtn.innerHTML = '<i class="bi bi-brightness-high"></i> Modo Claro';
+        } else {
+            body.classList.remove("dark-mode");
+            toggleBtn.innerHTML = '<i class="bi bi-moon"></i> Modo Oscuro';
+        }
+        localStorage.setItem("profileDarkMode", isDark);
+    }
+
+    // Cargar preferencia guardada al cargar la página
+    const savedDarkMode = localStorage.getItem("profileDarkMode");
+    if (savedDarkMode === "true") {
+        applyDarkMode(true);
+    } else {
+        // Asegurarse de que el botón muestra el estado correcto si no hay preferencia o es "false"
+        applyDarkMode(false);
+    }
+
+    // Event listener para el botón de toggle
+    toggleBtn.addEventListener("click", function(e) {
+        e.preventDefault(); // Evita que el enlace salte
+        const isCurrentlyDark = body.classList.contains("dark-mode");
+        applyDarkMode(!isCurrentlyDark);
+    });
+</script>
+
+<script>
+    // 1. Selecciona todos los elementos con la clase 'autocerrar'
+    const notificaciones = document.querySelectorAll('.autocerrar');
+    
+    // Tiempo de espera en milisegundos (ej: 4000 ms = 4 segundos)
+    const tiempoDeEspera = 1000; 
+
+    notificaciones.forEach(notificacion => {
+        // Ejecuta la función de desvanecimiento después del tiempo de espera
+        setTimeout(() => {
+            // Usa el método de Bootstrap para cerrar la alerta con un efecto de desvanecimiento (fade)
+            // Bootstrap se encarga de quitar el elemento del DOM después de la animación.
+            const alerta = bootstrap.Alert.getOrCreateInstance(notificacion);
+            alerta.close();
+
+        }, tiempoDeEspera);
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const configToggle = document.getElementById('configToggle');
+        const configSubmenu = document.getElementById('configSubmenu');
+        const arrowIcon = configToggle.querySelector('.submenu-arrow');
+
+        if (configToggle && configSubmenu) {
+            configToggle.addEventListener('click', (e) => {
+                e.preventDefault(); // Evita el salto de página
+
+                // 1. Alterna la clase 'open' para controlar la altura (expansión/colapso)
+                configSubmenu.classList.toggle('open');
+                
+                // 2. Alterna la clase 'rotated' para girar el icono de flecha
+                arrowIcon.classList.toggle('rotated');
+
+                // Opcional: Si el elemento de configuración principal debe tener un estado 'activo'
+                // configToggle.closest('li').classList.toggle('active');
+            });
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

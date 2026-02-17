@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Gasto{% endblock %}
+
+{% block content %}
+<style>
+/* === CONTENEDOR === */
+.form-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* === TÍTULO === */
+.form-title {
+    font-size: 1.8em;
+    color: var(--active-link-text);
+    background-color: var(--primary-color);
+    padding: 15px 25px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+/* === CAMPOS === */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 5px rgba(92,107,192,0.5);
+}
+
+/* === BOTONES === */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.btn-guardar {
+    background-color: #198754;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-guardar:hover {
+    background-color: #157347;
+}
+
+.btn-cancelar {
+    background-color: #6c757d;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.btn-cancelar:hover {
+    background-color: #5a6268;
+}
+
+/* === ERRORES === */
+.alert-error {
+    margin-top: 5px;
+    color: #d9534f;
+    font-size: 0.9em;
+}
+
+/* === DARK MODE === */
+.dark-mode .form-container {
+    background: var(--card-bg);
+}
+
+.dark-mode label,
+.dark-mode .form-title {
+    color: var(--text-color-dark);
+}
+
+.dark-mode input,
+.dark-mode select,
+.dark-mode textarea {
+    background: var(--input-bg);
+    color: var(--text-color-dark);
+    border-color: var(--border-color);
+}
+</style>
+
+<div class="form-container">
+    <h1 class="form-title">
+        {{ titulo|default:"Gasto" }}
+    </h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="alert-error">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-guardar">Guardar</button>
+            <a href="{% url 'compras:lista_gastos' %}" class="btn-cancelar">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

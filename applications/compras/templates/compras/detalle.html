@@ -1,0 +1,47 @@
+{% load formato_filters %}
+
+<div class="compra-detalle-info mb-3">
+  <p><strong>ID:</strong> {{ compra.id }}</p>
+  <p><strong>Proveedor:</strong> {{ compra.proveedor }}</p>
+  <p><strong>Tipo:</strong> {{ compra.get_tipo_display }}</p>
+  <p><strong>Total:</strong> {{ compra.total|simbolo_moneda:"$" }}</p>
+  <p>
+    <strong>Fecha:</strong>
+    {{ compra.fecha|date:"d/m/Y H:i" }}
+  </p>
+</div>
+
+<hr>
+
+<h5 class="mb-2">📦 Productos</h5>
+
+<div class="table-responsive">
+  <table class="table table-sm table-bordered custom-details-table">
+    <thead class="table-header-details">
+      <tr>
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th class="text-center">Cantidad</th>
+        <th class="text-end">Precio</th>
+        <th class="text-end">Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in detalles %}
+      <tr>
+        <td>{{ d.producto.nombre }}</td>
+        <td>{{ d.producto.categoria }}</td>
+        <td class="text-center">{{ d.cantidad }}</td>
+        <td class="text-end">{{ d.precio|simbolo_moneda:"$" }}</td>
+        <td class="text-end">{{ d.subtotal|simbolo_moneda:"$" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="text-center text-muted">
+          No hay productos en esta compra.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load formato_filters %}
+{% block title %}Lista de Gastos{% endblock %}
+{% block extra_styles %}
+<style>
+.report-title {
+  font-size: 1.8em;
+  color: var(--active-link-text);
+  background-color: var(--primary-color);
+  padding: 15px 25px;
+  border-radius: 8px;
+  margin: 0 0 30px 0;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- Botón Agregar Producto --- */
+.back-button {
+    background-color: #198754;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.3s ease;
+}
+.back-button i {
+    margin-right: 8px;
+}
+.back-button:hover {
+    background-color: #157347;
+}
+
+/* Espaciado entre botón y tabla */
+.back-button-container {
+    margin-bottom: 25px;
+}
+
+/* ================= TABLAS MODO CLARO ================= */
+
+.table,
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-top: 20px;
+}
+
+.table thead,
+.custom-table thead {
+    background-color: var(--primary-color);
+    color: var(--active-link-text);
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.table th,
+.table td,
+.custom-table th,
+.custom-table td {
+    padding: 14px 16px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    color: #333;
+}
+
+.table tbody tr:nth-child(even),
+.custom-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.table tbody tr:hover,
+.custom-table tbody tr:hover {
+    background-color: #f1f3f9;
+}
+
+/* ================= ACCIONES ================= */
+
+.acciones {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ================= BOTONES ================= */
+
+.btn-editar,
+.btn-eliminar {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 5px;
+    color: white;
+    font-size: 0.9em;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.btn-editar {
+    background-color: #f0ad4e;
+}
+.btn-editar:hover {
+    background-color: #ec971f;
+}
+
+.btn-eliminar {
+    background-color: #d9534f;
+}
+.btn-eliminar:hover {
+    background-color: #c9302c;
+}
+
+/* ================= MODO OSCURO ACTUALIZADO ================= */
+
+/* 1. Fondo general de la página para que coincida con el fondo negro/oscuro */
+body.dark-mode {
+    background-color: #121212 !important;
+}
+
+/* 2. El contenedor de la tabla (Gris oscuro de la imagen de referencia) */
+body.dark-mode .table {
+    background-color: #212529 !important; /* El color oscuro de la imagen */
+    border-color: #373b3e !important;
+    color: #ffffff !important;
+}
+
+/* 3. ¡IMPORTANTE! Forzar el color en las celdas (evita el cuadro blanco de tu captura) */
+body.dark-mode .table th,
+body.dark-mode .table td {
+    background-color: #38373788 !important; /* Fondo base de la celda */
+    color: #e9ecef !important;           /* Texto blanco/gris claro */
+    border-bottom: 1px solid #373b3e !important;
+    vertical-align: middle;
+}
+
+/* 4. Filas intercaladas (Zebra) para que se vea igual a la referencia */
+body.dark-mode .table tbody tr:nth-child(even) td {
+    background-color: #2c3034 !important; /* Un gris ligeramente más claro */
+}
+
+/* 5. Efecto Hover al pasar el mouse */
+body.dark-mode .table tbody tr:hover td {
+    background-color: #323539 !important;
+    color: #ffffff !important;
+}
+
+/* 6. Mantener el encabezado con el color morado de tu diseño */
+body.dark-mode .table thead th {
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    border: none !important;
+    text-transform: uppercase;
+}
+
+/* 7. Ajuste para que los botones se vean bien sobre el fondo oscuro */
+body.dark-mode .btn-editar, 
+body.dark-mode .btn-eliminar {
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ===== FIX DEFINITIVO PARA BOOTSTRAP TABLE ===== */
+
+.table thead th {
+    background-color: var(--primary-color) !important;
+    color: var(--active-link-text) !important;
+    border-bottom: none;
+}
+
+.table thead tr {
+    background-color: var(--primary-color);
+}
+
+
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+
+<h1 class="report-title"><i class="fas fa-receipt"></i> LISTA DE GASTOS</h1>
+
+<div class="back-button-container">
+    <a href="{% url 'compras:crear_gasto' %}" class="back-button">
+        <i class="fas fa-plus"></i> Nuevo Gasto
+    </a>
+</div>
+
+{% if gastos %}
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Concepto</th>
+            <th>Monto</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for gasto in gastos %}
+        <tr>
+            <td>{{ gasto.fecha }}</td>
+            <td>{{ gasto.concepto }}</td>
+            <td>{{ gasto.monto|simbolo_moneda:"$" }}</td>
+            <td class="acciones">
+                <a href="{% url 'compras:editar_gasto' gasto.id %}" class="btn-editar">
+                    <i class="fas fa-pen"></i> Editar
+                </a> 
+                <a href="{% url 'compras:eliminar_gasto' gasto.id %}" class="btn-eliminar">
+                    <i class="fas fa-trash"></i> Eliminar
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info text-center mt-4">
+    <i class="fas fa-info-circle"></i> No hay gastos registrados aún.
+</div>
+{% endif %}
+
+{% endblock %}

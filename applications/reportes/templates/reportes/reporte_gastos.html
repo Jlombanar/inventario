@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+{% load formato_filters %}
+{% block title %}Reporte de Gastos{% endblock %}
+
+{% block extra_styles %}
+<style>
+.report-title {
+  font-size: 1.8em;
+  color: var(--active-link-text);
+  background-color: var(--primary-color);
+  padding: 15px 25px;
+  border-radius: 8px;
+  margin: 0 0 30px 0;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  width: 100%;
+  box-sizing: border-box; /* garantiza que el padding no haga overflow */
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <h1 class="report-title">REPORTE DE GASTOS</h1>
+
+  <!-- FILTRO POR FECHAS -->
+  <form method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+      <label>Desde</label>
+      <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio }}">
+    </div>
+    <div class="col-md-3">
+      <label>Hasta</label>
+      <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin }}">
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <button class="btn btn-primary w-100">🔍 Filtrar</button>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <a href="{% url 'reportes:reporte_gastos_pdf' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}"
+         target="_blank"
+         class="btn btn-danger w-100">
+        📄 Ver PDF
+      </a>
+    </div>
+  </form>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h4>Total de Gastos</h4>
+      <h2 class="text-danger">{{ total_gastos|simbolo_moneda:"$" }}</h2>
+    </div>
+  </div>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Concepto</th>
+        <th>Descripción</th>
+        <th>Monto</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for gasto in gastos %}
+      <tr>
+        <td>{{ gasto.fecha }}</td>
+        <td>{{ gasto.concepto }}</td>
+        <td>{{ gasto.descripcion }}</td>
+        <td class="text-danger">{{ gasto.monto|simbolo_moneda:"$" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">No hay gastos registrados</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+{% endblock %}

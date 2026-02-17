@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+{% load formato_filters %}
+{% block title %}Reporte de Ganancias{% endblock %}
+{% block extra_styles %}
+<style>
+.report-title {
+  font-size: 1.8em;
+  color: var(--active-link-text);
+  background-color: var(--primary-color);
+  padding: 15px 25px;
+  border-radius: 8px;
+  margin: 0 0 30px 0;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  width: 100%;
+  box-sizing: border-box; /* garantiza que el padding no haga overflow */
+}
+</style>
+{% endblock extra_styles %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <h1 class="report-title">REPORTE DE GANANCIAS</h1>
+
+  <!-- FILTRO POR FECHAS -->
+  <form method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+      <label>Desde</label>
+      <input type="date" name="inicio" class="form-control" value="{{ inicio }}">
+    </div>
+    <div class="col-md-3">
+      <label>Hasta</label>
+      <input type="date" name="fin" class="form-control" value="{{ fin }}">
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <button class="btn btn-primary w-100">🔍 Filtrar</button>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <a href="{% url 'reportes:ganancias_pdf' %}?inicio={{ inicio }}&fin={{ fin }}"
+         target="_blank"
+         class="btn btn-danger w-100">
+        📄 Ver PDF
+      </a>
+    </div>
+  </form>
+
+  <!-- RESUMEN -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6>Total Ventas</h6>
+          <h4 class="text-primary">{{ resumen.total_ventas|default:"0.00"|simbolo_moneda:"$" }}</h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6>Costo Total</h6>
+          <h4 class="text-warning">{{ resumen.total_costo|default:"0.00"|simbolo_moneda:"$" }}</h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6>Ganancia Neta</h6>
+          <h4 class="text-success">{{ resumen.total_ganancia|default:"0.00"|simbolo_moneda:"$" }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICA -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3">Ganancias por Día</h5>
+      <canvas id="graficaGanancias" style="max-height:450px;"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const labels = [
+  {% for g in ganancias_diarias %}
+    "{{ g.fecha }}",
+  {% endfor %}
+];
+
+const data = [
+  {% for g in ganancias_diarias %}
+    {{ g.total }},
+  {% endfor %}
+];
+
+new Chart(document.getElementById('graficaGanancias'), {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Ganancia',
+      data: data,
+      tension: 0.3,
+      fill: true
+    }]
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,853 @@
+{% extends 'base.html' %}
+{% load formato_filters %}
+{% load static %}
+
+{% block extra_styles %}
+<style>
+/* --- ESTILOS INYECTADOS BASADOS EN LA PLANTILLA DE VENTAS --- */
+
+/* Colores Clave */
+:root {
+  --main-blue: #5C6BC0;
+  --main-green: #198754;
+  --light-red: #d9534f;
+  --dark-red: #c9302c;
+}
+
+/* 1. Barra superior azul (SOLO Título) */
+.table-header-bar {
+  background-color: var(--main-blue);
+  padding: 15px 25px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.table-header-bar h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+/* 2. Botón "Nueva Compra" (Verde) */
+.btn-nueva-compra {
+  background-color: var(--main-green); 
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+.btn-nueva-compra:hover {
+  background-color: #157347;
+  color: white;
+}
+
+/* Contenedor para el botón */
+.boton-container {
+  margin-top: 5px;
+  margin-bottom: 25px;
+  margin-left: 10px; 
+}
+
+/* Eliminación del borde del contenedor de la tabla */
+.table-responsive {
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
+}
+
+/* 4. Estilos de la Tabla */
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.custom-table thead {
+  background-color: var(--main-blue);
+  color: white;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+
+.custom-table th, 
+.custom-table td {
+  padding: 14px 16px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid #eee;
+}
+
+.custom-table tbody tr:hover {
+  background-color: #f5f6fa;
+}
+
+/* 5. Botones de Acción (Detalles y Eliminar) */
+.acciones {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-detalle {
+  background-color: var(--main-blue);
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 5px;
+  color: white;
+  font-size: 0.9em;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+  border: none;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.btn-detalle:hover {
+  background-color: #4a59a0;
+}
+
+.btn-eliminar {
+  background-color: var(--light-red);
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 5px;
+  color: white;
+  font-size: 0.9em;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+  box-shadow: none !important;
+}
+.btn-eliminar:hover {
+  background-color: var(--dark-red);
+}
+
+/* Color del total */
+.text-success {
+  color: var(--main-green) !important; 
+  font-weight: 700 !important;
+}
+
+/* --- ESTILOS MEJORADOS PARA LOS MODALES --- */
+
+.modal-header {
+  background: linear-gradient(135deg, var(--main-blue) 0%, #4a59a0 100%);
+  color: white;
+  border-bottom: none;
+  padding: 1.5rem;
+}
+
+.modal-header .modal-title {
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+
+.modal-header .btn-close {
+  filter: brightness(0) invert(1);
+  opacity: 1;
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+/* Cards de información */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.info-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-left: 4px solid var(--main-blue);
+  padding: 1.2rem;
+  border-radius: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.info-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.info-label i {
+  color: var(--main-blue);
+}
+
+.info-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.info-card.total-card {
+  background: linear-gradient(135deg, var(--main-green) 0%, #157347 100%);
+  border-left-color: #0d5028;
+}
+
+.info-card.total-card .info-label {
+  color: rgba(255,255,255,0.9);
+}
+
+.info-card.total-card .info-label i {
+  color: white;
+}
+
+.info-card.total-card .info-value {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Sección de productos/activos */
+.items-section {
+  margin-top: 2rem;
+}
+
+.items-section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e9ecef;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.items-section-title i {
+  color: var(--main-blue);
+  font-size: 1.2rem;
+}
+
+/* Tabla de items mejorada */
+.items-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.items-table thead {
+  background: linear-gradient(135deg, var(--main-blue) 0%, #4a59a0 100%);
+}
+
+.items-table th {
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 1rem;
+  text-align: left;
+  letter-spacing: 0.5px;
+}
+
+.items-table tbody tr {
+  background: white;
+  transition: background-color 0.2s ease;
+}
+
+.items-table tbody tr:nth-child(even) {
+  background: #f8f9fa;
+}
+
+.items-table tbody tr:hover {
+  background: #e7f1ff;
+}
+
+.items-table td {
+  padding: 1rem;
+  color: #495057;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.items-table td:last-child {
+  font-weight: 700;
+  color: var(--main-green);
+  font-size: 1.05rem;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 2rem;
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* Footer del modal */
+.modal-footer {
+  border-top: 1px solid #e9ecef;
+  padding: 1rem 1.5rem;
+  background: #f8f9fa;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .items-table {
+    font-size: 0.85rem;
+  }
+  
+  .items-table th,
+  .items-table td {
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+/* --- ADAPTACIÓN AL MODO OSCURO --- */
+
+.dark-mode .table-responsive {
+    border: none !important;
+}
+
+.dark-mode .custom-table {
+  background: var(--card-bg) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3) !important;
+  color: var(--text-color-dark) !important;
+}
+
+.dark-mode .custom-table th, 
+.dark-mode .custom-table td {
+  color: var(--text-color-dark) !important; 
+  border-bottom: 1px solid var(--border-color) !important; 
+}
+
+.dark-mode .custom-table tbody tr:hover {
+  background-color: #383e45 !important;
+}
+
+.dark-mode .text-success {
+  color: #4CAF50 !important; 
+}
+
+.dark-mode .btn-detalle,
+.dark-mode .btn-eliminar {
+    box-shadow: none !important;
+}
+
+/* Modal en modo oscuro */
+.dark-mode .modal-content {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+}
+
+.dark-mode .modal-header {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .modal-body {
+  background-color: var(--card-bg) !important;
+}
+
+.dark-mode .modal-footer {
+  background-color: #2d3339 !important;
+  border-top: 1px solid var(--border-color) !important;
+}
+
+.dark-mode .info-card {
+  background: linear-gradient(135deg, #3a3f47 0%, #2d3339 100%) !important;
+  border-left-color: var(--main-blue) !important;
+}
+
+.dark-mode .info-label {
+  color: #adb5bd !important;
+}
+
+.dark-mode .info-value {
+  color: #f8f9fa !important;
+}
+
+.dark-mode .info-card.total-card {
+  background: linear-gradient(135deg, var(--main-green) 0%, #157347 100%) !important;
+}
+
+.dark-mode .items-section-title {
+  color: var(--text-color-dark) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+.dark-mode .items-table {
+  background-color: var(--card-bg) !important;
+}
+
+.dark-mode .items-table tbody tr {
+  background-color: var(--card-bg) !important;
+}
+
+.dark-mode .items-table tbody tr:nth-child(even) {
+  background-color: #2d3339 !important;
+}
+
+.dark-mode .items-table tbody tr:hover {
+  background-color: #3a3f47 !important;
+}
+
+.dark-mode .items-table td {
+  color: var(--text-color-dark) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+.dark-mode .items-table td:last-child {
+  color: #4CAF50 !important;
+}
+
+.modal-xl {
+  max-width: 1400px;
+}
+
+.modal-dialog.modal-xl {
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
+/* Para pantallas muy grandes, asegurar que esté centrado */
+@media (min-width: 1200px) {
+  .modal-xl {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+}
+
+/* ===================== */
+/* PAGINACIÓN COMPRAS */
+/* ===================== */
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.pagination {
+    display: flex;
+    list-style: none;
+    padding-left: 0;
+}
+
+.page-item {
+    margin-right: 5px;
+}
+
+.page-link {
+    display: block;
+    padding: 10px 18px;
+    font-size: 1.1em;
+    font-weight: 500;
+    text-decoration: none;
+    background-color: var(--card-bg, #f8f9fa);
+    color: var(--text-color-light, #000000);
+    border: 1px solid #dee2e6;
+    transition: all 0.2s ease;
+    border-radius: 5px;
+    transition: all 0.2s;
+}
+
+.page-item:first-child .page-link {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.page-item:last-child .page-link {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+
+
+.page-item.active .page-link {
+    background-color: #5C6BC0;
+    border-color: #5C6BC0;
+    color: white;
+    z-index: 2;
+}
+
+.page-link:hover {
+    background-color: #4C59A7;
+    color: white;
+    border-color: #4C59A7;
+}
+
+.page-item.disabled .page-link {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.dark-mode .page-link {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color-dark) !important;
+    border-color: var(--border-color) !important;
+}
+
+.dark-mode .page-link:hover {
+    background-color: var(--secondary-color, #444) !important;
+}
+
+.dark-mode .page-item.active .page-link {
+    background-color: #5C6BC0 !important;
+    border-color: #5C6BC0 !important;
+    color: white !important;
+}
+
+</style>
+{% endblock extra_styles %}
+
+
+{% block content %}
+
+<section class="reports-section">
+  
+  <div class="report-card">
+    
+    <div class="table-header-bar">
+      <h2><i class="fas fa-list"></i> LISTADO DE COMPRAS</h2>
+    </div>
+    
+    <div class="boton-container">
+      <a href="{% url 'compras:crear' %}" class="btn-nueva-compra">
+        <i class="fas fa-plus"></i> Nueva Compra
+      </a>
+    </div>
+    
+    {% if compras %}
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Proveedor</th>
+            <th>Tipo</th>
+            <th>Total</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for c in compras %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.proveedor }}</td>
+            <td>{{ c.get_tipo_display }}</td>
+            <td class="text-success">{{ c.total|simbolo_moneda:"$" }}</td>
+            <td>{{ c.fecha }}</td>
+            
+            <td class="acciones">
+              <button class="btn-detalle" 
+                      onclick="mostrarDetalles({{ c.id }}, '{{ c.tipo }}')">
+                <i class="fas fa-eye"></i> Detalles
+              </button>
+              <a class="btn-eliminar" 
+                 href="{% url 'compras:eliminar' c.id %}">
+                <i class="fas fa-trash"></i> Eliminar
+              </a>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if compras.has_other_pages %}
+      <div class="pagination-container">
+        <ul class="pagination">
+          <li class="page-item {% if not compras.has_previous %}disabled{% endif %}">
+            <a class="page-link"
+               href="{% if compras.has_previous %}?page={{ compras.previous_page_number }}{% else %}#{% endif %}">
+              Anterior
+            </a>
+          </li>
+
+          {% for i in compras.paginator.page_range %}
+            {% if compras.number == i %}
+              <li class="page-item active">
+                <span class="page-link">{{ i }}</span>
+              </li>
+            {% else %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          <li class="page-item {% if not compras.has_next %}disabled{% endif %}">
+            <a class="page-link"
+               href="{% if compras.has_next %}?page={{ compras.next_page_number }}{% else %}#{% endif %}">
+              Siguiente
+            </a>
+          </li>
+        </ul>
+      </div>
+      {% endif %}
+
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center mt-4">
+      <i class="fas fa-info-circle"></i> No hay compras registradas aún.
+    </div>
+    {% endif %}
+    
+  </div>
+</section>
+
+<!-- MODAL PARA COMPRA DE PRODUCTOS -->
+<div class="modal fade" id="modalDetalleProductos" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 1000px;">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-shopping-cart"></i> Detalles de Compra de Productos
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Grid de Información -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-hashtag"></i> ID de Compra
+            </div>
+            <div class="info-value" id="prod-id">-</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-truck"></i> Proveedor
+            </div>
+            <div class="info-value" id="prod-proveedor">-</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-calendar-alt"></i> Fecha
+            </div>
+            <div class="info-value" id="prod-fecha">-</div>
+          </div>
+          
+          <div class="info-card total-card">
+            <div class="info-label">
+              <i class="fas fa-dollar-sign"></i> Total
+            </div>
+            <div class="info-value" id="prod-total">$ 0</div>
+          </div>
+        </div>
+
+        <!-- Tabla de Productos -->
+        <div class="items-section">
+          <div class="items-section-title">
+            <i class="fas fa-box-open"></i> Productos Comprados
+          </div>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-tag"></i> Producto</th>
+                <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                <th><i class="fas fa-money-bill-wave"></i> Precio Unitario</th>
+                <th><i class="fas fa-calculator"></i> Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="prod-items">
+              <tr>
+                <td colspan="4" class="empty-message">Cargando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i> Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PARA COMPRA DE ACTIVOS/MUEBLES -->
+<div class="modal fade" id="modalDetalleActivos" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 1000px;">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-couch"></i> Detalles de Compra de Activos/Muebles
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Grid de Información -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-hashtag"></i> ID de Compra
+            </div>
+            <div class="info-value" id="act-id">-</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-truck"></i> Proveedor
+            </div>
+            <div class="info-value" id="act-proveedor">-</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="info-label">
+              <i class="fas fa-calendar-alt"></i> Fecha
+            </div>
+            <div class="info-value" id="act-fecha">-</div>
+          </div>
+          
+          <div class="info-card total-card">
+            <div class="info-label">
+              <i class="fas fa-dollar-sign"></i> Total
+            </div>
+            <div class="info-value" id="act-total">$ 0</div>
+          </div>
+        </div>
+
+        <!-- Tabla de Activos -->
+        <div class="items-section">
+          <div class="items-section-title">
+            <i class="fas fa-chair"></i> Activos/Muebles Comprados
+          </div>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-cube"></i> Activo/Mueble</th>
+                <th><i class="fas fa-align-left"></i> Descripción</th>
+                <th><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                <th><i class="fas fa-money-bill-wave"></i> Precio</th>
+              </tr>
+            </thead>
+            <tbody id="act-items">
+              <tr>
+                <td colspan="4" class="empty-message">Cargando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i> Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function mostrarDetalles(idCompra, tipoCompra) {
+  // Hacer fetch para obtener los datos de la compra
+  fetch(`/compras/detalle/${idCompra}/`)
+    .then(response => response.json())
+    .then(data => {
+      
+      if (tipoCompra === 'productos') {
+        // Llenar modal de productos
+        document.getElementById('prod-id').textContent = data.id;
+        document.getElementById('prod-proveedor').textContent = data.proveedor || 'N/A';
+        document.getElementById('prod-fecha').textContent = data.fecha;
+        document.getElementById('prod-total').textContent = data.total;
+
+        // Llenar tabla de productos
+        const tbody = document.getElementById('prod-items');
+        tbody.innerHTML = '';
+        
+        if (data.items && data.items.length > 0) {
+          data.items.forEach(item => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${item.producto}</td>
+                <td>${item.cantidad}</td>
+                <td>${item.precio_unitario}</td>
+                <td>${item.subtotal}</td>
+              </tr>
+            `;
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-message">No hay productos</td></tr>';
+        }
+
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalleProductos'));
+        modal.show();
+        
+      } else if (tipoCompra === 'activos') {
+        // Llenar modal de activos
+        document.getElementById('act-id').textContent = data.id;
+        document.getElementById('act-proveedor').textContent = data.proveedor || 'N/A';
+        document.getElementById('act-fecha').textContent = data.fecha;
+        document.getElementById('act-total').textContent = data.total;
+
+        // Llenar tabla de activos
+        const tbody = document.getElementById('act-items');
+        tbody.innerHTML = '';
+        
+        if (data.items && data.items.length > 0) {
+          data.items.forEach(item => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${item.activo}</td>
+                <td>${item.descripcion || 'N/A'}</td>
+                <td>${item.cantidad}</td>
+                <td>${item.precio}</td>
+              </tr>
+            `;
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-message">No hay activos</td></tr>';
+        }
+
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalleActivos'));
+        modal.show();
+      }
+      
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error al cargar los detalles de la compra');
+    });
+}
+</script>
+
+{% endblock %}

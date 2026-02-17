@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+/* ===============================
+   VARIABLES LIGHT MODE (DEFAULT)
+================================ */
+:root {
+  --blue: #5C6BC0;
+  --green: #198754;
+  --gray: #6c757d;
+
+  --bg-card: #ffffff;
+  --bg-input: #f8f9fa;
+  --text-main: #212529;
+  --text-muted: #6c757d;
+  --border: #ced4da;
+}
+
+/* ===============================
+   VARIABLES DARK MODE
+   (ajusta la clase si es necesario)
+================================ */
+body.dark-mode {
+  --bg-card: #1f1f1f;
+  --bg-input: #2a2a2a;
+  --text-main: #eaeaea;
+  --text-muted: #b0b0b0;
+  --border: #3a3a3a;
+}
+
+/* ===============================
+   CONTENEDOR
+================================ */
+.clients-section {
+  padding: 20px;
+}
+
+/* ===============================
+   HEADER
+================================ */
+.header-container {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.header-bar {
+  flex: 1;
+  background-color: var(--blue);
+  padding: 16px 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.header-bar h4 {
+  margin: 0;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===============================
+   CARD
+================================ */
+.form-card {
+  background-color: var(--bg-card);
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.15);
+}
+
+/* ===============================
+   LABELS
+================================ */
+.form-label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+
+/* ===============================
+   INPUTS (BOOTSTRAP CONTROLADO)
+================================ */
+.form-card input,
+.form-card .form-control {
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.form-card input::placeholder {
+  color: var(--text-muted);
+}
+
+.form-card input:focus,
+.form-card .form-control:focus {
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(92,107,192,.3);
+}
+
+/* ===============================
+   BOTONES
+================================ */
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+.btn-back {
+  background: var(--gray);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-back:hover {
+  background: #5a6268;
+}
+
+.btn-save {
+  background: var(--green);
+  color: #fff;
+  padding: 12px 26px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-save:hover {
+  background: #157347;
+}
+
+/* ===============================
+   ERRORES
+================================ */
+.field-error {
+  color: #dc3545;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="clients-section">
+
+  <!-- HEADER -->
+  <div class="header-container">
+    <div class="header-bar">
+      <h4>
+        {% if form.instance.pk %}
+          Editar cliente
+        {% else %}
+          Nuevo cliente
+        {% endif %}
+      </h4>
+    </div>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label">Nombre</label>
+          {{ form.nombre }}
+          {% if form.nombre.errors %}
+            <div class="field-error">{{ form.nombre.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Teléfono</label>
+          {{ form.telefono }}
+          {% if form.telefono.errors %}
+            <div class="field-error">{{ form.telefono.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Documento</label>
+          {{ form.documento }}
+          {% if form.documento.errors %}
+            <div class="field-error">{{ form.documento.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'clientes:lista' %}" class="btn-back">
+          ← Volver
+        </a>
+
+        <button type="submit" class="btn-save">
+          Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+
+</section>
+{% endblock %}

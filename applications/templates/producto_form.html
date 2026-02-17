@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editar Producto{% endblock %}
+
+{% block content %}
+<style>
+    /* Estilos del Formulario */
+    .form-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+        color: #5C6BC0;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 1.8em;
+        border-bottom: 2px solid #5C6BC0;
+        padding-bottom: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    input[type="text"], input[type="number"], select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 1em;
+        transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+        border-color: #5C6BC0;
+        outline: none;
+        box-shadow: 0 0 5px rgba(92, 107, 192, 0.5);
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .btn-guardar {
+        background-color: #198754;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: background-color 0.3s;
+    }
+
+    .btn-guardar:hover {
+        background-color: #157347;
+    }
+
+    .btn-cancelar {
+        background-color: #6c757d;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.3s;
+    }
+
+    .btn-cancelar:hover {
+        background-color: #5a6268;
+    }
+
+    /* --- Estilos del MODAL --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+
+    .modal-overlay.active {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+    }
+
+    .modal-content h3 {
+        color: #d9534f;
+        margin-bottom: 15px;
+        font-size: 1.5em;
+    }
+
+    .modal-content p {
+        margin-bottom: 25px;
+        color: #555;
+        font-size: 1.1em;
+    }
+
+    .modal-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .modal-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background-color 0.3s;
+    }
+
+    .modal-btn.confirm {
+        background-color: #d9534f;
+        color: white;
+    }
+
+    .modal-btn.confirm:hover {
+        background-color: #c9302c;
+    }
+
+    .modal-btn.cancel {
+        background-color: #f0ad4e;
+        color: white;
+    }
+
+    .modal-btn.cancel:hover {
+        background-color: #ec971f;
+    }
+
+    /* Estilos para Mobile */
+    @media (max-width: 650px) {
+        .form-container {
+            margin: 20px 15px;
+            padding: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-guardar, .btn-cancelar {
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            flex-direction: column;
+        }
+
+        .modal-btn {
+            width: 100%;
+        }
+    }
+
+/* === ADAPTACIÓN AL MODO OSCURO: EDITAR PRODUCTO === */
+
+/* 1. Contenedor Principal (Tarjeta) */
+.dark-mode .form-container {
+    background: var(--card-bg) !important; /* Fondo oscuro de la tarjeta */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 2. Título (H1) */
+.dark-mode h1 {
+    color: var(--text-color-dark) !important; /* Título blanco/claro */
+    border-bottom: 2px solid var(--primary-color) !important; /* Borde de color primario */
+}
+
+/* 3. Etiquetas (Labels) */
+.dark-mode label {
+    color: var(--text-color-dark) !important; /* Texto claro para las etiquetas */
+}
+
+/* 4. Inputs y Selects */
+.dark-mode input[type="text"], 
+.dark-mode input[type="number"], 
+.dark-mode select {
+    background-color: var(--input-bg) !important; /* Fondo oscuro para inputs */
+    color: var(--text-color-dark) !important; /* Texto claro para el contenido del input */
+    border: 1px solid var(--border-color) !important;
+}
+/* Focus */
+.dark-mode input[type="text"]:focus, 
+.dark-mode input[type="number"]:focus, 
+.dark-mode select:focus {
+    border-color: var(--primary-color) !important; /* Borde primario al enfocar */
+    box-shadow: 0 0 5px rgba(92, 107, 192, 0.7) !important;
+}
+
+/* 5. Botones (Guardar/Cancelar) - Los colores fuertes ya funcionan */
+.dark-mode .btn-guardar {
+    /* Fondo verde ya es visible */
+}
+.dark-mode .btn-cancelar {
+    /* Fondo gris secundario ya es visible */
+}
+
+/* 6. Modal de Confirmación */
+.dark-mode .modal-content {
+    background: #282828 !important; /* Fondo del modal: Gris oscuro para contraste */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark-mode .modal-content h3 {
+    color: #d9534f !important; /* Mantener color de advertencia */
+}
+
+.dark-mode .modal-content p {
+    color: var(--text-color-light) !important; /* Texto de mensaje claro */
+}
+
+/* Los botones del modal ya tienen colores fuertes (rojo/naranja) y texto blanco */
+
+/* 7. Alertas de Error (si existen) */
+.dark-mode .alert-error {
+    color: #ffcccc !important; /* Rojo claro para el texto de error */
+    background-color: #5b2121 !important; /* Fondo rojo oscuro para el bloque de error */
+    padding: 5px;
+    border-radius: 5px;
+}
+
+/* === Precio sugerido === */
+.precio-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-sugerido {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.btn-sugerido:hover {
+    background: #0b5ed7;
+    transform: scale(1.05);
+}
+
+/* Modal porcentaje */
+.modal-porcentaje .modal-content h3 {
+    color: #0d6efd;
+}
+
+.dark-mode .btn-sugerido {
+    background: var(--primary-color);
+}
+
+
+</style>
+
+<div class="form-container">
+    <h1><i class="fas fa-box-open"></i> {{ titulo }}</h1>   
+    <!-- 
+        IMPORTANTE: El atributo id="productoForm" es crucial para la lógica JavaScript.
+        Usa POST y el token CSRF para seguridad en Django.
+    -->
+    <form method="post" id="productoForm">
+    {% csrf_token %}
+    
+ 
+
+    {% for field in form %}
+    <div class="form-group">
+        {{ field.label_tag }}
+
+        {% if field.name == "precio" and form.instance.precio_compra %}
+            <div class="precio-wrapper">
+                {{ field }}
+                <button
+                    type="button"
+                    class="btn-sugerido"
+                    title="Precio sugerido"
+                    onclick="abrirModalPorcentaje({{ producto.precio_compra }})"
+                >
+                    💡
+                </button>
+            </div>
+        {% else %}
+            {{ field }}
+        {% endif %}
+
+        {% if field.errors %}
+            <div class="alert-error">{{ field.errors }}</div>
+        {% endif %}
+    </div>
+{% endfor %}
+
+    
+    <div class="form-actions">
+        <button type="submit" class="btn-guardar">Guardar</button>
+        <a href="{% url 'productos_lista' %}" class="btn-cancelar">Cancelar</a>
+    </div>
+</form>
+        
+<!-- Estructura del Modal de Confirmación -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+        <h3><i class="fas fa-exclamation-triangle"></i> ¡Advertencia!</h3>
+        <p id="modalMessage">¿Estás seguro de establecer este precio al producto?</p>
+        <div class="modal-buttons">
+            <button class="modal-btn confirm" id="modalConfirmBtn">Sí, Confirmar</button>
+            <button class="modal-btn cancel" onclick="closeModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay modal-porcentaje" id="modalPorcentaje">
+    <div class="modal-content">
+        <h3>📈 Precio sugerido</h3>
+        <p>Selecciona el porcentaje de ganancia</p>
+
+        <select id="selectPorcentaje">
+            <option value="5">5%</option>
+            <option value="10">10%</option>
+            <option value="15">15%</option>
+            <option value="20">20%</option>
+            <option value="25">25%</option>
+            <option value="30">30%</option>
+            <option value="35">35%</option>
+            <option value="40">40%</option>
+            <option value="45">45%</option>
+            <option value="50">50%</option>
+        </select><br>
+
+        <div class="modal-buttons">
+            <button class="modal-btn confirm" onclick="aplicarPrecioSugerido()">
+                Aplicar
+            </button>
+            <button class="modal-btn cancel" onclick="cerrarModalPorcentaje()">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Variables de estado para el flujo de confirmación
+    let isPrecioConfirmed = false;
+    let isStockConfirmed = false;
+
+    // Referencias a elementos
+    const form = document.getElementById('productoForm');
+    const modalOverlay = document.getElementById('confirmModal');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+    const inputPrecio = document.getElementById('id_precio'); // Puede ser null si es creación
+    let precioCompraGlobal = null; // guardará el precio de compra cuando se abra el modal
+
+    // Abre el modal de porcentaje y recibe el precio de compra desde el template
+    function abrirModalPorcentaje(precioCompra) {
+        // Si no se pasó el precio desde el template, intentar leer el campo `id_precio_compra`
+        let raw = precioCompra;
+        if (raw === undefined || raw === null || raw === '') {
+            const el = document.getElementById('id_precio_compra');
+            raw = el ? el.value : 0;
+        }
+
+        // Normalizar: eliminar símbolos, espacios y tratar separadores de miles y decimales
+        raw = String(raw).trim();
+        // Quitar todo lo que no sea dígito, punto o coma
+        raw = raw.replace(/[^0-9\.,-]/g, '');
+        // Si contiene puntos y comas, asumimos que los puntos son miles -> eliminar puntos
+        if (raw.indexOf('.') > -1 && raw.indexOf(',') > -1) {
+            raw = raw.replace(/\./g, '');
+        } else {
+            // En caso común (1.000) queremos eliminar puntos de miles
+            raw = raw.replace(/\./g, '');
+        }
+        // Reemplazar coma decimal por punto
+        raw = raw.replace(',', '.');
+
+        precioCompraGlobal = parseFloat(raw) || 0;
+
+        const select = document.getElementById('selectPorcentaje');
+        if (select && !select.value) select.value = '20';
+        const modal = document.getElementById('modalPorcentaje');
+        if (modal) modal.classList.add('active');
+    }
+
+    function cerrarModalPorcentaje() {
+        document.getElementById('modalPorcentaje').classList.remove('active');
+    }
+
+    // Calcula el precio aplicando el porcentaje y lo escribe en el input `id_precio`
+    function aplicarPrecioSugerido() {
+        const select = document.getElementById('selectPorcentaje');
+        if (!select) return;
+        const pct = parseFloat(select.value) || 0;
+        const base = precioCompraGlobal || 0;
+        const nuevo = base * (1 + pct / 100);
+        const nuevoRedondeado = Math.round(nuevo);
+        if (inputPrecio) {
+            inputPrecio.value = ` $ ${formatoCOP(String(nuevoRedondeado))}`;
+            isPrecioConfirmed = false; // forzar reconfirmación si se cambia
+        }
+        cerrarModalPorcentaje();
+    }
+
+    function limpiarNumero(valor) {
+    // Elimina todo lo que no sea dígito y reemplaza la coma por punto si se usa
+    return valor.replace(/[^0-9]/g, '');
+    }
+    // 🎯 NUEVA FUNCIÓN: Formato COP (Separador de miles con punto)
+    function formatoCOP(numero) {
+        if (numero === null || isNaN(numero)|| numero === '') {
+            return '';
+        }
+        // 1. Convertir el número limpio a entero para quitar decimales.
+        // 2. Usar toLocaleString para separar miles, especificando el locale para Colombia si es posible,
+        //    o usando el método de expresión regular que funciona universalmente (como en el script anterior).
+    
+        // Usamos el método de la expresión regular para asegurar el punto como separador:
+        const num = parseFloat(numero)
+        return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    // Función principal que se conecta al input
+    function autoFormatoPrecio(event) {
+        const input = event.target;
+        // Obtener el valor actual
+        const valorActual = input.value;
+
+        // 1. Limpiar el valor para obtener solo el número base
+        const numeroLimpio = limpiarNumero(valorActual);
+
+    // Si no hay nada, salimos
+    if (numeroLimpio === "") {
+        input.value = "";
+        return;
+    }
+
+    // 2. Aplicar el formato
+    const valorFormateado = formatoCOP(numeroLimpio);
+
+    // 3. Reemplazar el valor en el input con el formato deseado
+    input.value = ` $ ${valorFormateado}`;
+    }
+
+  // --- 2. Conexión de Eventos y Lógica del Modal ---
+
+  // Conexión del evento input al nuevo input (SOLO si existe el campo de precio)
+    if (inputPrecio) {
+    inputPrecio.addEventListener('input', autoFormatoPrecio);
+    }
+
+
+  // Función para mostrar el modal con un mensaje específico y un callback
+    function showModal(message, callback) {
+        modalMessage.textContent = message;
+        modalConfirmBtn.onclick = () => {
+        modalOverlay.classList.remove('active');
+      callback(); // Ejecuta la acción de confirmación
+    };
+    modalOverlay.classList.add('active');
+    }
+
+  // Función para cerrar el modal
+    function closeModal() {
+    modalOverlay.classList.remove('active');
+    }
+
+  // Flujo principal de confirmación al enviar el formulario
+    form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    // Si no existe el campo de precio (es creación), saltamos la validación de precio
+    if (!inputPrecio) {
+        // Para creación, solo validar stock si existe
+        const stockField = document.getElementById('id_stock');
+        if (stockField && !isStockConfirmed) {
+            const stock = stockField.value;
+            const stockEntero = parseInt(stock) || 0;
+
+            showModal(
+                `Estás a punto de ingresar ${stockEntero} productos al inventario. ¿Estás seguro de ingresar esta cantidad de productos al inventario?`,
+                () => {
+                    isStockConfirmed = true;
+                    form.submit();
+                }
+            );
+            return;
+        }
+        // Si no hay campo de stock o ya fue confirmado, enviar el formulario
+        form.submit();
+        return;
+    }
+
+    // Si ambas confirmaciones están hechas, enviamos el formulario.
+    if (isPrecioConfirmed && isStockConfirmed) {
+      // Antes de enviar, limpiamos el campo de precio para que Django reciba solo el número
+        inputPrecio.value = limpiarNumero(inputPrecio.value); 
+        form.submit();
+        return;
+    }
+
+    // 2. Si el Precio NO ha sido confirmado
+    if (!isPrecioConfirmed) {
+      // Usamos el valor formateado (incluyendo COP) para el mensaje del modal
+      const precioFormateado = inputPrecio.value; 
+      
+      // Verificación básica para evitar mensajes vacíos si el campo está vacío
+      if (precioFormateado === "") {
+        alert("Por favor, ingrese un precio.");
+        return;
+      }
+
+      showModal(
+        `Estás a punto de establecer el precio en ${precioFormateado}. ¿Estás seguro de establecer este precio al producto?`,
+        () => {
+          isPrecioConfirmed = true;
+          form.dispatchEvent(new Event('submit'));
+        }
+      );
+      return;
+    }
+
+    // 3. Si el Precio SÍ está confirmado, pero el Stock NO
+    if (isPrecioConfirmed && !isStockConfirmed) {
+      const stock = document.getElementById('id_stock').value;
+      const stockEntero = parseInt(stock) || 0;
+
+      showModal(
+        `Estás a punto de ingresar ${stockEntero} productos al inventario. ¿Estás seguro de ingresar esta cantidad de productos al inventario?`,
+        () => {
+          isStockConfirmed = true;
+          form.dispatchEvent(new Event('submit'));
+        }
+      );
+      return;
+    }
+  });
+
+  // Resetear el estado de confirmación al cambiar los campos (SOLO si existen)
+  if (inputPrecio) {
+    inputPrecio.addEventListener('input', () => {
+      isPrecioConfirmed = false;
+    });
+  }
+
+  const stockField = document.getElementById('id_stock');
+  if (stockField) {
+    stockField.addEventListener('input', () => {
+      isStockConfirmed = false;
+    });
+  }
+</script>
+
+{% endblock %}
